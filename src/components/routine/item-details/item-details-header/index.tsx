@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,23 +8,21 @@ import type { ItemType } from '../../../../types/routine';
 import { styles } from './styles';
 
 export interface ItemDetailsHeaderProps {
-  itemType: ItemType;
+  itemType?: ItemType;
   onPressBack: () => void;
   onPressEdit: () => void;
-  isAnonymous?: boolean;
 }
 
 export function ItemDetailsHeader({
-  itemType,
+  itemType = 'task',
   onPressBack,
   onPressEdit,
-  isAnonymous = true,
 }: ItemDetailsHeaderProps) {
-  const editButtonLabel = itemType === 'habit' ? 'Editar Hábito' : 'Editar Tarefa';
+  const editA11yLabel = itemType === 'habit' ? 'Editar Hábito' : 'Editar Tarefa';
 
   return (
     <View style={styles.container}>
-      {/* Título/Logo centralizado em absoluto para alinhamento geométrico perfeito */}
+      {/* Título/Logo centralizado rigorosamente na horizontal */}
       <View style={styles.centerContainer} pointerEvents="none">
         <View style={styles.logoRow}>
           <Text style={styles.logoText}>
@@ -33,6 +32,7 @@ export function ItemDetailsHeader({
         </View>
       </View>
 
+      {/* Botão circular de voltar à esquerda */}
       <View style={styles.leftRow}>
         <Pressable
           accessibilityRole="button"
@@ -40,30 +40,36 @@ export function ItemDetailsHeader({
           hitSlop={12}
           android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backButtonPressed,
+            styles.actionButton,
+            pressed && styles.actionButtonPressed,
           ]}
           onPress={onPressBack}>
           <Text style={styles.backIcon}>‹</Text>
         </Pressable>
       </View>
 
+      {/* Botão circular com ícone de engrenagem à direita (espelhando o botão da esquerda) */}
       <View style={styles.rightRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={editButtonLabel}
-          android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+          accessibilityLabel={editA11yLabel}
+          hitSlop={12}
+          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
-            styles.editButton,
-            pressed && styles.editButtonPressed,
+            styles.actionButton,
+            pressed && styles.actionButtonPressed,
           ]}
           onPress={onPressEdit}>
-          <Text style={styles.editText}>{editButtonLabel}</Text>
+          <SymbolView
+            name={{
+              ios: 'gearshape',
+              android: 'settings',
+              web: 'settings',
+            }}
+            size={18}
+            tintColor={Colors.text}
+          />
         </Pressable>
-
-        <View style={styles.profileIndicator}>
-          <Text style={styles.profileText}>{isAnonymous ? 'V' : 'U'}</Text>
-        </View>
       </View>
     </View>
   );

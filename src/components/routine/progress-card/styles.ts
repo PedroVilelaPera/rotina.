@@ -37,6 +37,9 @@ export const styles = StyleSheet.create({
     color: Colors.accent,
   },
   badgeSuccess: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     backgroundColor: Colors.backgroundSelected,
     borderColor: Colors.accent,
     borderWidth: 1,

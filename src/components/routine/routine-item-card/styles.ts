@@ -34,6 +34,9 @@ export const styles = StyleSheet.create({
   swipeActionUndo: {
     backgroundColor: Colors.backgroundSelected,
   },
+  swipeActionSymbol: {
+    marginRight: 6,
+  },
   swipeActionIcon: {
     fontSize: 18,
     fontWeight: '700',
@@ -72,10 +75,6 @@ export const styles = StyleSheet.create({
   editButtonPressed: {
     transform: [{ scale: 0.92 }],
     opacity: 0.6,
-  },
-  gearFallback: {
-    fontSize: 16,
-    color: Colors.textSecondary,
   },
   checkbox: {
     width: 26,

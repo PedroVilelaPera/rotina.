@@ -1,9 +1,9 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  DurationPicker,
+  DurationInfoCard,
   ItemDetailsHeader,
   PersonalNoteCard,
   TimeStepperCard,
@@ -22,13 +22,8 @@ import {
 import { Colors } from '../constants/theme';
 import { useReminderSync } from '../hooks/use-reminder-sync';
 import { getRoutineRepository } from '../services/routine-service';
-import type {
-  DurationMinutes,
-  LocalTimeString,
-  RoutineItem,
-} from '../types/routine';
+import type { RoutineItem } from '../types/routine';
 import {
-  adjustTimeBy15Minutes,
   formatRecurrenceBadge,
   getTodayLocalDateString,
 } from '../utils/routine-daily';
@@ -41,22 +36,16 @@ export default function ItemDetailsScreen() {
   const repository = getRoutineRepository();
   const userId = 'current-user';
   const todayDate = getTodayLocalDateString();
-  const { syncHabitReminder, cancelHabitReminder } = useReminderSync();
+  const { cancelHabitReminder } = useReminderSync();
 
   const [item, setItem] = useState<RoutineItem | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(itemId));
-  const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isToggling, setIsToggling] = useState<boolean>(false);
   const [isArchiving, setIsArchiving] = useState<boolean>(false);
   const [isCompletedToday, setIsCompletedToday] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
     itemId ? null : 'Identificador do item não informado.'
   );
-
-  // Estados dos micro-ajustes editáveis na IF04
-  const [scheduledTime, setScheduledTime] = useState<LocalTimeString | null>(null);
-  const [durationMinutes, setDurationMinutes] = useState<DurationMinutes>(30);
-  const [note, setNote] = useState<string>('');
 
   useEffect(() => {
     if (!itemId) {
@@ -77,16 +66,14 @@ export default function ItemDetailsScreen() {
             setErrorMessage('Item não encontrado ou arquivado.');
           } else {
             setItem(fetchedItem);
-            setScheduledTime(fetchedItem.scheduledTime);
-            setDurationMinutes(fetchedItem.durationMinutes);
-            setNote(fetchedItem.note ?? '');
             setIsCompletedToday(Boolean(completion));
             setErrorMessage(null);
           }
         }
       } catch (err) {
         if (isMounted) {
-          const msg = err instanceof Error ? err.message : 'Falha ao carregar detalhes do item.';
+          const msg =
+            err instanceof Error ? err.message : 'Falha ao carregar detalhes do item.';
           setErrorMessage(msg);
         }
       } finally {
@@ -103,7 +90,7 @@ export default function ItemDetailsScreen() {
     };
   }, [itemId, repository, userId, todayDate]);
 
-  // Recarrega silenciosamente se o usuário editar o item na IF03 e voltar
+  // Recarrega se o usuário editar o item na IF03 e voltar à tela de detalhes
   useFocusEffect(
     useCallback(() => {
       if (!itemId) {
@@ -121,9 +108,6 @@ export default function ItemDetailsScreen() {
 
           if (isMounted && fetchedItem) {
             setItem(fetchedItem);
-            setScheduledTime(fetchedItem.scheduledTime);
-            setDurationMinutes(fetchedItem.durationMinutes);
-            setNote(fetchedItem.note ?? '');
             setIsCompletedToday(Boolean(completion));
           }
         } catch {
@@ -138,43 +122,6 @@ export default function ItemDetailsScreen() {
       };
     }, [itemId, repository, userId, todayDate])
   );
-
-  // Micro-ajuste rápido de horário (-15m / +15m) com wrap 00:00 - 23:45 [IF04, RF004]
-  const handleAdjustTime = (delta: 15 | -15) => {
-    setScheduledTime((prev) => adjustTimeBy15Minutes(prev, delta));
-  };
-
-  // Salvar ajustes rápidos e retornar à IF02 [IF04, RF004]
-  const handleSave = async () => {
-    if (!item || !itemId) return;
-
-    setIsSaving(true);
-    setErrorMessage(null);
-
-    try {
-      const cleanNote = note.trim() ? note.trim() : null;
-      const updated = await repository.updateItem(userId, itemId, {
-        scheduledTime,
-        durationMinutes,
-        note: cleanNote,
-      });
-
-      // Se for hábito e horário foi atualizado, sincroniza lembrete local [RF001, RF004]
-      if (updated.type === 'habit') {
-        try {
-          await syncHabitReminder(updated);
-        } catch {
-          // Falha em notificação não bloqueia persistência
-        }
-      }
-
-      router.back();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Falha ao salvar alterações.';
-      setErrorMessage(msg);
-      setIsSaving(false);
-    }
-  };
 
   // Abrir tela de edição completa IF03 [RF004]
   const handlePressEdit = () => {
@@ -308,122 +255,103 @@ export default function ItemDetailsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-      {/* Header [IF04] */}
+      {/* Header simétrico e alinhado: botão voltar < | logo rotina. centralizado | botão engrenagem [IF04] */}
       <ItemDetailsHeader
         itemType={item.type}
         onPressBack={() => router.back()}
         onPressEdit={handlePressEdit}
       />
 
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoid}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
-          {/* Categoria e Badge de Frequência */}
-          <View style={styles.badgeRow}>
-            {item.category && (
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryBadgeText}>{item.category}</Text>
-              </View>
-            )}
-
-            <View style={styles.recurrenceBadge}>
-              <Text style={styles.recurrenceBadgeText}>{recurrenceLabel}</Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}>
+        {/* Categoria e Badge de Frequência */}
+        <View style={styles.badgeRow}>
+          {item.category && (
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryBadgeText}>{item.category}</Text>
             </View>
+          )}
+
+          <View style={styles.recurrenceBadge}>
+            <Text style={styles.recurrenceBadgeText}>{recurrenceLabel}</Text>
           </View>
+        </View>
 
-          {/* Título em Destaque */}
-          <Text style={styles.titleText}>{item.title}</Text>
+        {/* Título em Destaque */}
+        <Text style={styles.titleText}>{item.title}</Text>
 
-          {/* Grade de Agendamento: Card Início (-15m/+15m com wrap) [IF04, RF004] */}
+        {/* Grade de Cards: Horário e Duração lado a lado na mesma linha */}
+        <View style={styles.cardsRow}>
           <TimeStepperCard
-            scheduledTime={scheduledTime}
-            onAdjust={handleAdjustTime}
+            scheduledTime={item.scheduledTime}
+            label={item.type === 'habit' ? 'Início' : 'Horário'}
           />
 
-          {/* Grade de Agendamento: Card Duração (15m/30m/45m/1h) [IF04, RF004] */}
-          <View style={styles.durationCard}>
-            <DurationPicker
-              value={durationMinutes}
-              onChange={setDurationMinutes}
-              label="Duração"
-            />
-          </View>
-
-          {/* Card Nota Pessoal editável (v1 sem IA) [IF04] */}
-          <PersonalNoteCard
-            note={note}
-            onChangeText={setNote}
+          <DurationInfoCard
+            durationMinutes={item.durationMinutes}
+            label="Duração"
           />
+        </View>
 
-          {/* Botão Largo Terracota com Check para Salvar Ajustes [IF04, RF004] */}
+        {/* Nota Pessoal (Modo Estritamente Read-Only com altura proporcional) [IF04] */}
+        <PersonalNoteCard note={item.note} />
+
+        {/* Barra Inferior com Concluir Hoje e Excluir da rotina [IF04, RF005, RF006] */}
+        <View style={styles.bottomActionsBar}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Salvar ajustes do item"
-            disabled={isSaving || isArchiving}
-            android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+            accessibilityLabel={
+              isCompletedToday ? 'Desfazer conclusão de hoje' : 'Concluir hoje'
+            }
+            disabled={isToggling || isArchiving}
             style={({ pressed }) => [
-              styles.saveButton,
-              pressed && styles.saveButtonPressed,
-              (isSaving || isArchiving) && styles.saveButtonDisabled,
+              styles.completeTodayButton,
+              isCompletedToday && styles.completeTodayButtonActive,
+              pressed && styles.completeTodayButtonPressed,
             ]}
-            onPress={handleSave}>
-            {isSaving ? (
-              <ActivityIndicator size="small" color={Colors.onAccent} />
-            ) : (
-              <View style={styles.saveContentRow}>
-                <Text style={styles.saveCheckIcon}>✓</Text>
-                <Text style={styles.saveButtonText}>Salvar ajustes</Text>
-              </View>
-            )}
-          </Pressable>
-
-          {/* Barra Inferior com Concluir Hoje e Excluir da rotina [IF04, RF005, RF006] */}
-          <View style={styles.bottomActionsBar}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                isCompletedToday ? 'Desfazer conclusão de hoje' : 'Concluir hoje'
-              }
-              disabled={isToggling || isArchiving}
-              style={({ pressed }) => [
-                styles.completeTodayButton,
-                isCompletedToday && styles.completeTodayButtonActive,
-                pressed && styles.completeTodayButtonPressed,
-              ]}
-              onPress={handleToggleCompleteToday}>
+            onPress={handleToggleCompleteToday}>
+            <View style={styles.completeTodayContent}>
+              {isCompletedToday && (
+                <SymbolView
+                  name={{
+                    ios: 'checkmark',
+                    android: 'check',
+                    web: 'check',
+                  }}
+                  size={15}
+                  tintColor={Colors.accent}
+                />
+              )}
               <Text
                 style={[
                   styles.completeTodayText,
                   isCompletedToday && styles.completeTodayTextActive,
                 ]}>
-                {isCompletedToday ? 'Concluído hoje ✓' : 'Concluir hoje'}
+                {isCompletedToday ? 'Concluído hoje' : 'Concluir hoje'}
               </Text>
-            </Pressable>
+            </View>
+          </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Excluir item da rotina"
-              disabled={isArchiving || isToggling || isSaving}
-              android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
-              style={({ pressed }) => [
-                styles.archiveButton,
-                pressed && styles.archiveButtonPressed,
-                isArchiving && styles.archiveButtonDisabled,
-              ]}
-              onPress={handleConfirmArchive}>
-              {isArchiving ? (
-                <ActivityIndicator size="small" color={Colors.danger} />
-              ) : (
-                <Text style={styles.archiveButtonText}>Excluir da rotina</Text>
-              )}
-            </Pressable>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Excluir item da rotina"
+            disabled={isArchiving || isToggling}
+            android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+            style={({ pressed }) => [
+              styles.archiveButton,
+              pressed && styles.archiveButtonPressed,
+              isArchiving && styles.archiveButtonDisabled,
+            ]}
+            onPress={handleConfirmArchive}>
+            {isArchiving ? (
+              <ActivityIndicator size="small" color={Colors.danger} />
+            ) : (
+              <Text style={styles.archiveButtonText}>Excluir da rotina</Text>
+            )}
+          </Pressable>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -433,13 +361,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  keyboardAvoid: {
-    flex: 1,
-  },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 14,
     paddingTop: 8,
-    paddingBottom: 40,
+    paddingBottom: 28,
   },
   loadingContainer: {
     flex: 1,
@@ -481,7 +406,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   categoryBadge: {
     backgroundColor: Colors.backgroundSelected,
@@ -514,50 +439,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.text,
     lineHeight: 30,
-    marginBottom: 20,
+    marginBottom: 14,
   },
-  durationCard: {
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 14,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    padding: 16,
-    marginBottom: 16,
-  },
-  saveButton: {
-    backgroundColor: Colors.accent,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
-  },
-  saveButtonPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-  saveButtonDisabled: {
-    opacity: 0.6,
-  },
-  saveContentRow: {
+  cardsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 8,
-  },
-  saveCheckIcon: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: Colors.onAccent,
-  },
-  saveButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.onAccent,
+    marginBottom: 12,
   },
   bottomActionsBar: {
     borderTopColor: Colors.border,
     borderTopWidth: 1,
-    paddingTop: 16,
+    paddingTop: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -572,6 +464,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  completeTodayContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   completeTodayButtonActive: {
     backgroundColor: Colors.backgroundSelected,

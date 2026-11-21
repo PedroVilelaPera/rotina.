@@ -39,7 +39,19 @@ function SwipeAction({ isCompleted, side, progress }: SwipeActionProps) {
         isCompleted ? styles.swipeActionUndo : styles.swipeActionComplete,
         animatedStyle,
       ]}>
-      <Text style={styles.swipeActionIcon}>{isCompleted ? '↺' : '✓'}</Text>
+      <SymbolView
+        name={{
+          ios: isCompleted ? 'arrow.uturn.backward' : 'checkmark',
+          android: isCompleted ? 'undo' : 'check',
+          web: isCompleted ? 'undo' : 'check',
+        }}
+        size={18}
+        tintColor={Colors.text}
+        style={styles.swipeActionSymbol}
+        fallback={
+          <Text style={styles.swipeActionIcon}>{isCompleted ? '↺' : '✓'}</Text>
+        }
+      />
       <Text style={styles.swipeActionText}>
         {isCompleted ? 'Desfazer' : 'Concluir'}
       </Text>
@@ -108,7 +120,18 @@ export function RoutineItemCard({
             pressed && styles.checkboxPressed,
           ]}
           onPress={() => onToggle(item)}>
-          {isCompleted && <Text style={styles.checkmarkIcon}>✓</Text>}
+          {isCompleted && (
+            <SymbolView
+              name={{
+                ios: 'checkmark',
+                android: 'check',
+                web: 'check',
+              }}
+              size={14}
+              tintColor={Colors.onAccent}
+              fallback={<Text style={styles.checkmarkIcon}>✓</Text>}
+            />
+          )}
         </Pressable>
 
         {/* Conteúdo Central: Toque no corpo do card abre IF04 [Critérios de Aceite] */}
@@ -172,7 +195,6 @@ export function RoutineItemCard({
             }}
             size={18}
             tintColor={Colors.textSecondary}
-            fallback={<Text style={styles.gearFallback}>⚙</Text>}
           />
         </Pressable>
       </View>

@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import React from 'react';
 import {
   Pressable,
@@ -63,7 +64,16 @@ export function TimePickerField({
           styles.inputContainer,
           Boolean(errorMessage) && styles.inputContainerError,
         ]}>
-        <Text style={styles.clockIcon}>🕒</Text>
+        <SymbolView
+          name={{
+            ios: 'clock',
+            android: 'access_time',
+            web: 'access_time',
+          }}
+          size={16}
+          tintColor={Colors.textSecondary}
+          style={styles.clockIcon}
+        />
         <TextInput
           accessibilityLabel={label}
           value={value}

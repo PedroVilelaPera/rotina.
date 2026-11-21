@@ -1,49 +1,34 @@
 import React from 'react';
-import { Text, TextInput, View } from 'react-native';
-
-import { Colors } from '../../../../constants/theme';
+import { Text, View } from 'react-native';
 
 import { styles } from './styles';
 
 export interface PersonalNoteCardProps {
-  note: string;
-  onChangeText: (text: string) => void;
-  maxLength?: number;
+  note?: string | null;
+  label?: string;
 }
 
 export function PersonalNoteCard({
   note,
-  onChangeText,
-  maxLength = 280,
+  label = 'Nota Pessoal',
 }: PersonalNoteCardProps) {
-  const currentLength = note.length;
-  const isOverLimit = currentLength > maxLength;
+  const hasNote = Boolean(note && note.trim().length > 0);
 
   return (
     <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text style={styles.label}>Nota Pessoal</Text>
-        <Text
-          style={[
-            styles.counter,
-            isOverLimit && styles.counterOverLimit,
-          ]}>
-          {currentLength}/{maxLength}
-        </Text>
-      </View>
+      <Text style={styles.label}>{label}</Text>
 
-      <TextInput
-        style={styles.input}
-        value={note}
-        onChangeText={onChangeText}
-        placeholder="Adicione reflexões, metas ou contexto pessoal..."
-        placeholderTextColor={Colors.textSecondary}
-        multiline
-        numberOfLines={4}
-        maxLength={maxLength}
-        textAlignVertical="top"
-        accessibilityLabel="Nota pessoal do item"
-      />
+      <View
+        style={[
+          styles.contentContainer,
+          !hasNote && styles.emptyContentContainer,
+        ]}>
+        {hasNote ? (
+          <Text style={styles.noteText}>{note?.trim()}</Text>
+        ) : (
+          <Text style={styles.emptyNoteText}>Nenhuma anotação pessoal adicionada.</Text>
+        )}
+      </View>
     </View>
   );
 }

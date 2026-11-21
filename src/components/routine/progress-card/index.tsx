@@ -1,5 +1,8 @@
+import { SymbolView } from 'expo-symbols';
 import React from 'react';
 import { Text, View } from 'react-native';
+
+import { Colors } from '../../../constants/theme';
 
 import { styles } from './styles';
 
@@ -32,7 +35,16 @@ export function ProgressCard({
 
         {isAllCompleted && totalCount > 0 ? (
           <View style={styles.badgeSuccess}>
-            <Text style={styles.badgeSuccessText}>Tudo pronto ✓</Text>
+            <SymbolView
+              name={{
+                ios: 'checkmark.circle.fill',
+                android: 'check_circle',
+                web: 'check_circle',
+              }}
+              size={14}
+              tintColor={Colors.accent}
+            />
+            <Text style={styles.badgeSuccessText}>Tudo pronto</Text>
           </View>
         ) : (
           <Text style={styles.percentageText}>{percentage}%</Text>

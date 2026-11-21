@@ -41,7 +41,6 @@ export const styles = StyleSheet.create({
     borderColor: Colors.danger,
   },
   clockIcon: {
-    fontSize: 16,
     marginRight: 8,
   },
   input: {
@@ -77,7 +76,6 @@ export const styles = StyleSheet.create({
   },
   presetChipSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
   },
   presetChipPressed: {
     opacity: 0.8,
