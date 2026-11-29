@@ -63,16 +63,21 @@ export const styles = StyleSheet.create({
   cardCompleted: {
     opacity: 0.75,
   },
-  editButton: {
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: 10,
+  },
+  actionButton: {
     width: 32,
     height: 32,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 14,
     backgroundColor: 'transparent',
   },
-  editButtonPressed: {
+  actionButtonPressed: {
     transform: [{ scale: 0.92 }],
     opacity: 0.6,
   },

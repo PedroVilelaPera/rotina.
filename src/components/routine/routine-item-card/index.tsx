@@ -176,27 +176,50 @@ export function RoutineItemCard({
           </View>
         </Pressable>
 
-        {/* Botão de Engrenagem Dedicado para Edição IF03 [Critérios de Aceite] */}
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={`Editar ${item.title}`}
-          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
-          style={({ pressed }) => [
-            styles.editButton,
-            pressed && styles.editButtonPressed,
-          ]}
-          onPress={() => (onPressEdit ? onPressEdit(item) : onPressDetails?.(item))}>
-          <SymbolView
-            name={{
-              ios: 'gearshape',
-              android: 'settings',
-              web: 'settings',
-            }}
-            size={18}
-            tintColor={Colors.textSecondary}
-          />
-        </Pressable>
+        {/* Ações à direita: Detalhes (IF04) e Edição (IF03) */}
+        <View style={styles.actionsRow}>
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Ver detalhes de ${item.title}`}
+            android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+            style={({ pressed }) => [
+              styles.actionButton,
+              pressed && styles.actionButtonPressed,
+            ]}
+            onPress={() => onPressDetails?.(item)}>
+            <SymbolView
+              name={{
+                ios: 'info.circle',
+                android: 'info',
+                web: 'info',
+              }}
+              size={18}
+              tintColor={Colors.textSecondary}
+            />
+          </Pressable>
+
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Editar ${item.title}`}
+            android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+            style={({ pressed }) => [
+              styles.actionButton,
+              pressed && styles.actionButtonPressed,
+            ]}
+            onPress={() => (onPressEdit ? onPressEdit(item) : onPressDetails?.(item))}>
+            <SymbolView
+              name={{
+                ios: 'gearshape',
+                android: 'settings',
+                web: 'settings',
+              }}
+              size={18}
+              tintColor={Colors.textSecondary}
+            />
+          </Pressable>
+        </View>
       </View>
     </ReanimatedSwipeable>
   );
