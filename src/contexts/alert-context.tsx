@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui';
+import { type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { tokens } from '@/theme/tokens';
 
 export interface AppAlertButton {
@@ -30,6 +32,8 @@ export function useAppAlert(): AlertContextValue {
 }
 
 export function AlertProvider({ children }: React.PropsWithChildren) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [request, setRequest] = useState<AlertRequest | null>(null);
   const showAlert = useCallback<AlertContextValue['showAlert']>((title, message, buttons, onDismiss) => {
     setRequest({ title, message, buttons: buttons?.length ? buttons : [{ text: 'OK' }], onDismiss });
@@ -74,12 +78,13 @@ export function AlertProvider({ children }: React.PropsWithChildren) {
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: tokens.spacing.xl, backgroundColor: 'rgba(0,0,0,0.72)' },
-  dialog: { width: '100%', maxWidth: 420, padding: tokens.spacing.xl, borderRadius: tokens.radii.lg, backgroundColor: tokens.colors.bg.elevated, borderWidth: 1, borderColor: tokens.colors.border.subtle, gap: tokens.spacing.md },
-  accent: { width: 36, height: 4, borderRadius: tokens.radii.full, backgroundColor: tokens.colors.accent.primary },
-  title: { color: tokens.colors.text.primary, fontFamily: tokens.fonts.bold, fontSize: 19, lineHeight: 26 },
-  message: { color: tokens.colors.text.secondary, fontFamily: tokens.fonts.regular, fontSize: 14, lineHeight: 21 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: tokens.spacing.sm, marginTop: tokens.spacing.sm },
-  action: { minWidth: 96 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: tokens.spacing.xl, backgroundColor: 'rgba(0,0,0,0.6)' },
+    dialog: { width: '100%', maxWidth: 420, padding: tokens.spacing.xl, borderRadius: tokens.radii.lg, backgroundColor: colors.backgroundSelected, borderWidth: 1, borderColor: colors.border, gap: tokens.spacing.md },
+    accent: { width: 36, height: 4, borderRadius: tokens.radii.full, backgroundColor: colors.accent },
+    title: { color: colors.text, fontFamily: tokens.fonts.bold, fontSize: 19, lineHeight: 26 },
+    message: { color: colors.textSecondary, fontFamily: tokens.fonts.regular, fontSize: 14, lineHeight: 21 },
+    actions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: tokens.spacing.sm, marginTop: tokens.spacing.sm },
+    action: { minWidth: 96 },
+  });
