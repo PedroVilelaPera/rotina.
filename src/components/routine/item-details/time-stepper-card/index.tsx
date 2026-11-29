@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { useTheme } from '../../../../hooks/use-theme';
 import type { LocalTimeString } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface TimeStepperCardProps {
   scheduledTime: LocalTimeString | null;
@@ -14,6 +15,8 @@ export function TimeStepperCard({
   scheduledTime,
   label = 'Horário planejado',
 }: TimeStepperCardProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const displayTime = scheduledTime ?? 'Sem horário definido';
   const hasTime = Boolean(scheduledTime);
 

@@ -1,10 +1,10 @@
 import { SymbolView } from 'expo-symbols';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { Colors } from '../../../constants/theme';
+import { useTheme } from '../../../hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface ProgressCardProps {
   completedCount: number;
@@ -19,6 +19,8 @@ export function ProgressCard({
   progressRatio,
   isAllCompleted,
 }: ProgressCardProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const percentage = Math.round(progressRatio * 100);
 
   return (
@@ -42,7 +44,7 @@ export function ProgressCard({
                 web: 'check_circle',
               }}
               size={14}
-              tintColor={Colors.accent}
+              tintColor={colors.accent}
             />
             <Text style={styles.badgeSuccessText}>Tudo pronto</Text>
           </View>

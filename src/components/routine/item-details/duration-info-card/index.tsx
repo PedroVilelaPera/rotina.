@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { useTheme } from '../../../../hooks/use-theme';
 import type { DurationMinutes } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface DurationInfoCardProps {
   durationMinutes: DurationMinutes;
@@ -14,6 +15,8 @@ export function DurationInfoCard({
   durationMinutes,
   label = 'Duração',
 }: DurationInfoCardProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const formattedDuration =
     durationMinutes === 60 ? '1h' : `${durationMinutes} min`;
 

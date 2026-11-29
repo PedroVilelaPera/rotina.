@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export default function AppTabs() {
-  const colors = Colors;
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <NativeTabs

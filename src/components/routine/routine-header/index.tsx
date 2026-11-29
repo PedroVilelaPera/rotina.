@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Colors } from '../../../constants/theme';
+import { useTheme } from '../../../hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface RoutineHeaderProps {
   onPressAdd?: () => void;
@@ -16,6 +16,9 @@ export function RoutineHeader({
   onPressProfile,
   isAnonymous = true,
 }: RoutineHeaderProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <View style={styles.logoRow}>
@@ -29,7 +32,7 @@ export function RoutineHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Criar nova tarefa ou hábito"
-          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+          android_ripple={{ color: colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
             styles.addButton,
             pressed && styles.addButtonPressed,
@@ -41,7 +44,7 @@ export function RoutineHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Abrir perfil ou ajustes"
-          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+          android_ripple={{ color: colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
             styles.profileButton,
             pressed && styles.profileButtonPressed,

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { useTheme } from '../../../../hooks/use-theme';
 import type { DayOfWeek, RecurrenceKind } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface RecurrenceSelectorProps {
   kind: RecurrenceKind;
@@ -32,6 +33,9 @@ export function RecurrenceSelector({
   onSetDays,
   errorMessage,
 }: RecurrenceSelectorProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Frequência do hábito</Text>

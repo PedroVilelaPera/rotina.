@@ -1,17 +1,19 @@
 import { StyleSheet } from 'react-native';
 
+import { type ThemeColors } from '@/constants/theme';
 import { tokens } from '@/theme/tokens';
 
-export const styles = StyleSheet.create({
-  base: {
-    borderRadius: tokens.radii.lg,
-    borderWidth: 1,
-    borderColor: tokens.colors.border.subtle,
-  },
-  default: {
-    backgroundColor: tokens.colors.bg.surface,
-  },
-  elevated: {
-    backgroundColor: tokens.colors.bg.elevated,
-  },
-});
+export const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: tokens.radii.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    default: {
+      backgroundColor: colors.backgroundElement,
+    },
+    elevated: {
+      backgroundColor: colors.backgroundSelected,
+    },
+  });

@@ -1,12 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { type ThemeColors } from '@/constants/theme';
 
-export const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: Colors.background,
-  },
-  labelSelected: {
-    color: Colors.text,
-  },
-});
+export const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    tabBar: {
+      backgroundColor: colors.background,
+      borderTopColor: colors.border,
+    },
+    labelSelected: {
+      color: colors.text,
+    },
+  });

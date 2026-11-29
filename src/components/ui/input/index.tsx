@@ -1,4 +1,4 @@
-import React, { type ComponentRef, forwardRef, useState } from 'react';
+import React, { type ComponentRef, forwardRef, useMemo, useState } from 'react';
 import {
   type StyleProp,
   Text,
@@ -8,9 +8,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { tokens } from '@/theme/tokens';
+import { useTheme } from '@/hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type InputRef = ComponentRef<typeof TextInput>;
 
@@ -40,6 +40,8 @@ export const Input = forwardRef<InputRef, InputProps>(function Input(
   },
   ref,
 ) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [isFocused, setIsFocused] = useState(false);
   const hasError = Boolean(error);
 
@@ -62,8 +64,8 @@ export const Input = forwardRef<InputRef, InputProps>(function Input(
         <TextInput
           ref={ref}
           editable={editable}
-          placeholderTextColor={placeholderTextColor ?? tokens.colors.text.secondary}
-          selectionColor={tokens.colors.accent.primary}
+          placeholderTextColor={placeholderTextColor ?? colors.textSecondary}
+          selectionColor={colors.accent}
           style={[styles.input, style]}
           onFocus={(event) => {
             setIsFocused(true);

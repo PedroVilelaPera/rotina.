@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
-import { Colors } from '../../../../constants/theme';
+import { useTheme } from '../../../../hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface ItemFormHeaderProps {
   title: string;
@@ -15,6 +15,9 @@ export function ItemFormHeader({
   title,
   onClose,
 }: ItemFormHeaderProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       {/* Título Centralizado em Absoluto para alinhamento geométrico perfeito */}
@@ -28,7 +31,7 @@ export function ItemFormHeader({
         accessibilityRole="button"
         accessibilityLabel="Fechar formulário"
         hitSlop={12}
-        android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+        android_ripple={{ color: colors.backgroundSelected, borderless: true }}
         style={({ pressed }) => [
           styles.closeButton,
           pressed && styles.buttonPressed,
@@ -41,7 +44,7 @@ export function ItemFormHeader({
             web: 'close',
           }}
           size={14}
-          tintColor={Colors.textSecondary}
+          tintColor={colors.textSecondary}
           fallback={<Text style={styles.closeIconFallback}>✕</Text>}
         />
       </Pressable>
