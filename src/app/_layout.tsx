@@ -5,19 +5,30 @@ import {
   PlusJakartaSans_700Bold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { DarkTheme, type Href, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  type Href,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Colors } from '../constants/theme';
-import { AuthProvider } from '../contexts/auth-context';
 import { AlertProvider } from '../contexts/alert-context';
+import { AuthProvider } from '../contexts/auth-context';
+import { AppThemeProvider } from '../contexts/theme-context';
 import { useAuth } from '../hooks/use-auth';
 import { setReminderSyncHandler } from '../hooks/use-reminder-sync';
+import { useTheme, useThemeSettings } from '../hooks/use-theme';
 import { configureNotifications } from '../services/notifications/configure';
 import {
   cancelAllReminders,
@@ -36,23 +47,9 @@ void SplashScreen.preventAutoHideAsync();
 // Aplica imediatamente no nível da janela nativa do SO antes de qualquer ciclo de renderização
 void SystemUI.setBackgroundColorAsync(Colors.background);
 
-// Configura o tema escuro estrito eliminando fallbacks claros da navegação
-const appDarkTheme = {
-  ...DarkTheme,
-  dark: true,
-  colors: {
-    ...DarkTheme.colors,
-    background: Colors.background,
-    card: Colors.backgroundElement,
-    border: Colors.border,
-    text: Colors.text,
-    primary: Colors.accent,
-    notification: Colors.accent,
-  },
-};
-
 function RootNavigator() {
   const { user, loading, isFirebaseConfigured } = useAuth();
+  const colors = useTheme();
   const segments = useSegments();
   const router = useRouter();
 
@@ -104,20 +101,20 @@ function RootNavigator() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: Colors.background },
+        contentStyle: { backgroundColor: colors.background },
         animation: 'slide_from_bottom',
       }}>
       <Stack.Screen
         name="(tabs)"
         options={{
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: colors.background },
         }}
       />
       <Stack.Screen
         name="login"
         options={{
           animation: 'fade',
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: colors.background },
         }}
       />
       <Stack.Screen
@@ -125,17 +122,51 @@ function RootNavigator() {
         options={{
           presentation: 'modal',
           animation: 'slide_from_bottom',
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: colors.background },
         }}
       />
       <Stack.Screen
         name="item-details"
         options={{
           animation: 'slide_from_right',
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: colors.background },
         }}
       />
     </Stack>
+  );
+}
+
+function RootLayoutContent() {
+  const { colors, resolvedTheme, isDark } = useThemeSettings();
+
+  const navigationTheme = useMemo(() => {
+    const baseTheme = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...baseTheme,
+      dark: isDark,
+      colors: {
+        ...baseTheme.colors,
+        background: colors.background,
+        card: colors.backgroundElement,
+        border: colors.border,
+        text: colors.text,
+        primary: colors.accent,
+        notification: colors.accent,
+      },
+    };
+  }, [colors, isDark]);
+
+  return (
+    <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.background }]}>
+      <StatusBar style={resolvedTheme === 'dark' ? 'light' : 'dark'} />
+      <AuthProvider>
+        <ThemeProvider value={navigationTheme}>
+          <AlertProvider>
+            <RootNavigator />
+          </AlertProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -148,11 +179,6 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    // Garante sincronização contínua com a janela nativa do SO (Android/iOS)
-    void SystemUI.setBackgroundColorAsync(Colors.background);
-  }, []);
-
-  useEffect(() => {
     if (fontsLoaded || fontError) {
       void SplashScreen.hideAsync();
     }
@@ -163,21 +189,14 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <AuthProvider>
-        <ThemeProvider value={appDarkTheme}>
-          <AlertProvider>
-            <RootNavigator />
-          </AlertProvider>
-        </ThemeProvider>
-      </AuthProvider>
-    </GestureHandlerRootView>
+    <AppThemeProvider>
+      <RootLayoutContent />
+    </AppThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
 });

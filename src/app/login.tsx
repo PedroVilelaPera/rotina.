@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,7 +12,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Input, type InputRef } from '../components/ui';
+import { type ThemeColors } from '../constants/theme';
 import { useAuth } from '../hooks/use-auth';
+import { useTheme } from '../hooks/use-theme';
 import {
   sendPasswordReset,
   signInAsGuest,
@@ -30,6 +32,8 @@ type AuthMode = 'login' | 'register';
 
 export default function LoginScreen() {
   const { isFirebaseConfigured } = useAuth();
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const passwordInputRef = useRef<InputRef>(null);
 
   const [mode, setMode] = useState<AuthMode>('login');
@@ -162,7 +166,7 @@ export default function LoginScreen() {
               <SymbolView
                 name="clock"
                 size={28}
-                tintColor={tokens.colors.accent.primary}
+                tintColor={colors.accent}
                 fallback={<Text style={styles.clockFallback}>◷</Text>}
               />
             </View>
@@ -291,118 +295,119 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: tokens.colors.bg.root,
-  },
-  flex: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: tokens.spacing.xxl,
-    paddingVertical: tokens.spacing.xxl,
-  },
-  brandBlock: {
-    alignItems: 'center',
-    marginBottom: tokens.spacing.xxl + 12,
-  },
-  iconBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: tokens.radii.lg,
-    backgroundColor: tokens.colors.bg.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border.subtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: tokens.spacing.lg,
-  },
-  clockFallback: {
-    fontSize: 26,
-    color: tokens.colors.accent.primary,
-  },
-  logo: {
-    fontFamily: tokens.fonts.bold,
-    fontSize: 36,
-    lineHeight: 42,
-    color: tokens.colors.text.primary,
-    letterSpacing: -0.5,
-  },
-  logoDot: {
-    color: tokens.colors.accent.primary,
-  },
-  subtitle: {
-    fontFamily: tokens.fonts.regular,
-    fontSize: 15,
-    lineHeight: 22,
-    color: tokens.colors.text.secondary,
-    marginTop: tokens.spacing.xs,
-  },
-  formBlock: {
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-    gap: tokens.spacing.lg,
-  },
-  forgotLink: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    color: tokens.colors.accent.primary,
-  },
-  togglePasswordText: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    color: tokens.colors.text.secondary,
-  },
-  formError: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: tokens.colors.semantic.danger,
-  },
-  infoMessage: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: tokens.colors.text.primary,
-    backgroundColor: tokens.colors.bg.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border.subtle,
-    borderRadius: tokens.radii.sm,
-    padding: tokens.spacing.md,
-  },
-  submitButton: {
-    marginTop: tokens.spacing.xs,
-  },
-  switchModeButton: {
-    alignItems: 'center',
-    paddingVertical: tokens.spacing.sm,
-  },
-  switchModeText: {
-    fontFamily: tokens.fonts.regular,
-    fontSize: 14,
-    color: tokens.colors.text.secondary,
-  },
-  switchModeHighlight: {
-    fontFamily: tokens.fonts.semiBold,
-    color: tokens.colors.accent.primary,
-  },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: tokens.colors.border.subtle,
-  },
-  dividerLabel: {
-    fontFamily: tokens.fonts.regular,
-    fontSize: 12,
-    color: tokens.colors.text.secondary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    flex: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingHorizontal: tokens.spacing.xxl,
+      paddingVertical: tokens.spacing.xxl,
+    },
+    brandBlock: {
+      alignItems: 'center',
+      marginBottom: tokens.spacing.xxl + 12,
+    },
+    iconBadge: {
+      width: 60,
+      height: 60,
+      borderRadius: tokens.radii.lg,
+      backgroundColor: colors.backgroundElement,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: tokens.spacing.lg,
+    },
+    clockFallback: {
+      fontSize: 26,
+      color: colors.accent,
+    },
+    logo: {
+      fontFamily: tokens.fonts.bold,
+      fontSize: 36,
+      lineHeight: 42,
+      color: colors.text,
+      letterSpacing: -0.5,
+    },
+    logoDot: {
+      color: colors.accent,
+    },
+    subtitle: {
+      fontFamily: tokens.fonts.regular,
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.textSecondary,
+      marginTop: tokens.spacing.xs,
+    },
+    formBlock: {
+      width: '100%',
+      maxWidth: 420,
+      alignSelf: 'center',
+      gap: tokens.spacing.lg,
+    },
+    forgotLink: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      color: colors.accent,
+    },
+    togglePasswordText: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      color: colors.textSecondary,
+    },
+    formError: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.danger,
+    },
+    infoMessage: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.text,
+      backgroundColor: colors.backgroundElement,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: tokens.radii.sm,
+      padding: tokens.spacing.md,
+    },
+    submitButton: {
+      marginTop: tokens.spacing.xs,
+    },
+    switchModeButton: {
+      alignItems: 'center',
+      paddingVertical: tokens.spacing.sm,
+    },
+    switchModeText: {
+      fontFamily: tokens.fonts.regular,
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    switchModeHighlight: {
+      fontFamily: tokens.fonts.semiBold,
+      color: colors.accent,
+    },
+    dividerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.spacing.md,
+    },
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    dividerLabel: {
+      fontFamily: tokens.fonts.regular,
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+  });

@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -17,7 +17,8 @@ import {
   RoutineHeader,
   RoutineItemCard,
 } from '../../components/routine';
-import { Colors } from '../../constants/theme';
+import { type ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../hooks/use-theme';
 import { useRoutineDaily } from '../../hooks/use-routine-daily';
 import { useFollowUpPrompts } from '../../hooks/use-follow-up-prompts';
 import type { RoutineItem } from '../../types/routine';
@@ -25,6 +26,8 @@ import type { RoutineItem } from '../../types/routine';
 export default function RoutineScreen() {
   useFollowUpPrompts();
   const router = useRouter();
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     dailyItems,
     completedIds,
@@ -77,9 +80,9 @@ export default function RoutineScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refresh}
-            tintColor={Colors.accent}
-            colors={[Colors.accent]}
-            progressBackgroundColor={Colors.backgroundElement}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.backgroundElement}
           />
         }>
         {/* Saudação e Data por Extenso [RF001] */}
@@ -103,7 +106,7 @@ export default function RoutineScreen() {
         {/* Lista Unificada do Dia ou Estado Vazio */}
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="small" color={Colors.accent} />
+            <ActivityIndicator size="small" color={colors.accent} />
             <Text style={styles.loadingText}>Carregando sua rotina...</Text>
           </View>
         ) : dailyItems.length === 0 ? (
@@ -134,58 +137,59 @@ export default function RoutineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scrollContent: {
-    paddingBottom: 40,
-  },
-  loadingContainer: {
-    paddingVertical: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  errorContainer: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.danger,
-    borderWidth: 1,
-    borderRadius: 10,
-    marginHorizontal: 20,
-    marginBottom: 16,
-    padding: 12,
-  },
-  errorText: {
-    color: Colors.danger,
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  listContainer: {
-    marginTop: 4,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  sectionBadge: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingBottom: 40,
+    },
+    loadingContainer: {
+      paddingVertical: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 12,
+    },
+    loadingText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    errorContainer: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: 10,
+      marginHorizontal: 20,
+      marginBottom: 16,
+      padding: 12,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: 13,
+      fontWeight: '500',
+    },
+    listContainer: {
+      marginTop: 4,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      marginBottom: 12,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textSecondary,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    sectionBadge: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+  });

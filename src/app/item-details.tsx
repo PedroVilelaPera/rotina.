@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,10 +19,11 @@ import {
   PersonalNoteCard,
   TimeStepperCard,
 } from '../components/routine';
-import { Colors } from '../constants/theme';
+import { type ThemeColors } from '../constants/theme';
 import { useAuth } from '../hooks/use-auth';
 import { useAppAlert } from '../contexts/alert-context';
 import { useReminderSync } from '../hooks/use-reminder-sync';
+import { useTheme } from '../hooks/use-theme';
 import { getRoutineRepository } from '../services/routine-service';
 import type { RoutineItem } from '../types/routine';
 import {
@@ -32,6 +33,8 @@ import {
 
 export default function ItemDetailsScreen() {
   const router = useRouter();
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const params = useLocalSearchParams<{ id?: string }>();
   const itemId = typeof params.id === 'string' ? params.id : undefined;
 
@@ -230,7 +233,7 @@ export default function ItemDetailsScreen() {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color={Colors.accent} />
+          <ActivityIndicator size="small" color={colors.accent} />
           <Text style={styles.loadingText}>Carregando detalhes do item...</Text>
         </View>
       </SafeAreaView>
@@ -324,7 +327,7 @@ export default function ItemDetailsScreen() {
                     web: 'check',
                   }}
                   size={15}
-                  tintColor={Colors.accent}
+                  tintColor={colors.accent}
                 />
               )}
               <Text
@@ -341,7 +344,7 @@ export default function ItemDetailsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Excluir item da rotina"
             disabled={isArchiving || isToggling}
-            android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+            android_ripple={{ color: colors.backgroundSelected, borderless: false }}
             style={({ pressed }) => [
               styles.archiveButton,
               pressed && styles.archiveButtonPressed,
@@ -349,7 +352,7 @@ export default function ItemDetailsScreen() {
             ]}
             onPress={handleConfirmArchive}>
             {isArchiving ? (
-              <ActivityIndicator size="small" color={Colors.danger} />
+              <ActivityIndicator size="small" color={colors.danger} />
             ) : (
               <Text style={styles.archiveButtonText}>Excluir da rotina</Text>
             )}
@@ -360,157 +363,158 @@ export default function ItemDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 14,
-    paddingTop: 8,
-    paddingBottom: 28,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    gap: 16,
-  },
-  errorText: {
-    fontSize: 15,
-    color: Colors.danger,
-    textAlign: 'center',
-  },
-  backSimpleButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 8,
-    borderColor: Colors.border,
-    borderWidth: 1,
-  },
-  backSimpleText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.accent,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-  },
-  categoryBadge: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  categoryBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.accent,
-  },
-  recurrenceBadge: {
-    backgroundColor: Colors.backgroundElement,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  recurrenceBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  titleText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.text,
-    lineHeight: 30,
-    marginBottom: 14,
-  },
-  cardsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  bottomActionsBar: {
-    borderTopColor: Colors.border,
-    borderTopWidth: 1,
-    paddingTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  completeTodayButton: {
-    flex: 1,
-    paddingVertical: 12,
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 10,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completeTodayContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  completeTodayButtonActive: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
-  },
-  completeTodayButtonPressed: {
-    transform: [{ scale: 0.96 }],
-  },
-  completeTodayText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  completeTodayTextActive: {
-    color: Colors.accent,
-  },
-  archiveButton: {
-    flex: 1,
-    paddingVertical: 12,
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 10,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  archiveButtonPressed: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.danger,
-    transform: [{ scale: 0.98 }],
-  },
-  archiveButtonDisabled: {
-    opacity: 0.6,
-  },
-  archiveButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.danger,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: 14,
+      paddingTop: 8,
+      paddingBottom: 28,
+    },
+    loadingContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 12,
+    },
+    loadingText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    errorContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+      gap: 16,
+    },
+    errorText: {
+      fontSize: 15,
+      color: colors.danger,
+      textAlign: 'center',
+    },
+    backSimpleButton: {
+      paddingVertical: 10,
+      paddingHorizontal: 20,
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 8,
+      borderColor: colors.border,
+      borderWidth: 1,
+    },
+    backSimpleText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.accent,
+    },
+    badgeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 8,
+      marginBottom: 8,
+    },
+    categoryBadge: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    categoryBadgeText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.accent,
+    },
+    recurrenceBadge: {
+      backgroundColor: colors.backgroundElement,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    recurrenceBadgeText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    titleText: {
+      fontSize: 24,
+      fontWeight: '700',
+      color: colors.text,
+      lineHeight: 30,
+      marginBottom: 14,
+    },
+    cardsRow: {
+      flexDirection: 'row',
+      gap: 8,
+      marginBottom: 12,
+    },
+    bottomActionsBar: {
+      borderTopColor: colors.border,
+      borderTopWidth: 1,
+      paddingTop: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
+    },
+    completeTodayButton: {
+      flex: 1,
+      paddingVertical: 12,
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 10,
+      borderColor: colors.border,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    completeTodayContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    completeTodayButtonActive: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.accent,
+    },
+    completeTodayButtonPressed: {
+      transform: [{ scale: 0.96 }],
+    },
+    completeTodayText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    completeTodayTextActive: {
+      color: colors.accent,
+    },
+    archiveButton: {
+      flex: 1,
+      paddingVertical: 12,
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 10,
+      borderColor: colors.border,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    archiveButtonPressed: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.danger,
+      transform: [{ scale: 0.98 }],
+    },
+    archiveButtonDisabled: {
+      opacity: 0.6,
+    },
+    archiveButtonText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.danger,
+    },
+  });
