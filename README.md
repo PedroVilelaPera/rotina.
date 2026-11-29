@@ -56,6 +56,52 @@ O **`rotina.`** é um aplicativo desenvolvido para quem busca manter a consistê
 
 ---
 
+## 🏗 Arquitetura do Sistema
+
+O aplicativo segue arquitetura em camadas desacoplada por contratos (`FirestoreAdapter` e `ReminderSyncHandler`), permitindo alternar de forma transparente entre persistência em nuvem (**Firebase JS SDK**) e fallback em memória para desenvolvimento/testes:
+
+```mermaid
+flowchart LR
+    subgraph UI["1. Interface (Expo Router)"]
+        direction TB
+        Root["RootLayout<br/>Guarda de Auth + Deep Link"]
+        Screens["IF01 Login · IF02 Rotina<br/>IF03/04 Modais · IF05/06 Abas"]
+        Root --> Screens
+    end
+
+    subgraph App["2. Hooks & Serviços"]
+        direction TB
+        Auth["AuthContext & auth-service<br/>Sessão, Perfil e Conversão"]
+        Hooks["useRoutineDaily & useItemForm<br/>Regras de Apresentação"]
+        NotifBridge["useReminderSync<br/>Ponte de Lembretes"]
+    end
+
+    subgraph Data["3. Persistência (Adapter Pattern)"]
+        direction TB
+        Repo["FirestoreRoutineRepository<br/>CRUD + Conclusões Idempotentes"]
+        FbAdapter["FirebaseFirestoreAdapter<br/>(Ativo com .env + sessão)"]
+        MemAdapter["InMemoryFirestoreAdapter<br/>(Fallback sem .env / testes)"]
+        Repo --> FbAdapter
+        Repo --> MemAdapter
+    end
+
+    subgraph Infra["4. BaaS & Sistema Operacional"]
+        direction TB
+        Firebase["Firebase Auth & Cloud Firestore<br/>users/{uid}/items & completions<br/>+ firestore.rules"]
+        OSNotif["expo-notifications (Dev Build)<br/>Canal habit-reminders"]
+    end
+
+    Screens --> Auth
+    Screens --> Hooks
+    Auth -->|"onAuthStateChanged"| Repo
+    Hooks --> Repo
+    Hooks --> NotifBridge
+    FbAdapter --> Firebase
+    NotifBridge --> OSNotif
+```
+
+---
+
 ## 📁 Estrutura do Projeto
 
 O repositório adota arquitetura modular com separação estrita de responsabilidades:
@@ -93,7 +139,9 @@ src/
 ### Pré-requisitos
 - [Node.js](https://nodejs.org/) versão 18 ou superior.
 - Gerenciador de pacotes `npm`.
-- Dispositivo móvel com o aplicativo **Expo Go** instalado (Android ou iOS) ou emulador local configurado.
+- Para execução em dispositivo móvel/emulador:
+  - Ambiente Android Studio / SDK configurado (para compilação local via Dev Client), **ou**
+  - O binário de desenvolvimento (`.apk` Dev Client) instalado no aparelho físico / emulador via EAS Build.
 
 ### 1. Clonar o repositório
 ```bash
@@ -106,19 +154,30 @@ cd rotina
 npm install
 ```
 
-### 3. Iniciar o servidor de desenvolvimento
+### 3. Execução em Desenvolvimento (Expo Dev Client)
+
+Como o projeto utiliza recursos nativos de notificações (`expo-notifications`) com canais personalizados no Android, a execução utiliza o **Expo Dev Client**:
+
+#### Opção A: Compilação nativa direta no emulador ou dispositivo conectado via USB
+```bash
+# Compilar e abrir diretamente no Android
+npm run android
+
+# Compilar e abrir no simulador iOS (requer macOS)
+npm run ios
+```
+
+#### Opção B: Iniciar apenas o Metro Bundler (com a Dev Build já instalada no aparelho)
 ```bash
 npm start
 ```
-
-Ao iniciar, o terminal exibirá um QR Code.
-- No **Android:** Abra o aplicativo **Expo Go** e leia o QR Code.
-- No **iOS:** Abra o aplicativo nativo de **Câmera** e toque na notificação para abrir no Expo Go.
+Ao iniciar o Metro, escaneie o QR Code usando a câmera do seu dispositivo com a Dev Build instalada (ou pressione `a` para abrir no emulador Android).
 
 ### Comandos de Atalho
-- Iniciar no emulador Android: `npm run android`
-- Iniciar no simulador iOS: `npm run ios`
+- Iniciar servidor de desenvolvimento: `npm start`
+- Compilar e rodar no Android: `npm run android`
 - Iniciar versão Web: `npm run web`
+- Gerar build preview do APK Android: `npm run build:android:preview`
 
 ---
 

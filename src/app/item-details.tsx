@@ -20,6 +20,8 @@ import {
   TimeStepperCard,
 } from '../components/routine';
 import { Colors } from '../constants/theme';
+import { useAuth } from '../hooks/use-auth';
+import { useAppAlert } from '../contexts/alert-context';
 import { useReminderSync } from '../hooks/use-reminder-sync';
 import { getRoutineRepository } from '../services/routine-service';
 import type { RoutineItem } from '../types/routine';
@@ -34,7 +36,9 @@ export default function ItemDetailsScreen() {
   const itemId = typeof params.id === 'string' ? params.id : undefined;
 
   const repository = getRoutineRepository();
-  const userId = 'current-user';
+  const { userId: authUserId } = useAuth();
+  const { showAlert } = useAppAlert();
+  const userId = authUserId ?? 'current-user';
   const todayDate = getTodayLocalDateString();
   const { cancelHabitReminder } = useReminderSync();
 
@@ -151,7 +155,7 @@ export default function ItemDetailsScreen() {
       // Rollback se falhar
       setIsCompletedToday(wasCompleted);
       const msg = err instanceof Error ? err.message : 'Falha ao alternar conclusão.';
-      Alert.alert('Erro', msg);
+      showAlert('Erro', msg);
     } finally {
       setIsToggling(false);
     }
@@ -183,7 +187,7 @@ export default function ItemDetailsScreen() {
       const msg = err instanceof Error ? err.message : 'Falha ao excluir item da rotina.';
       setErrorMessage(msg);
       setIsArchiving(false);
-      Alert.alert('Erro', msg);
+      showAlert('Erro', msg);
     }
   };
 
@@ -202,7 +206,7 @@ export default function ItemDetailsScreen() {
         void handleArchive();
       }
     } else {
-      Alert.alert(
+      showAlert(
         'Excluir da rotina',
         'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.',
         [
@@ -217,7 +221,7 @@ export default function ItemDetailsScreen() {
               void handleArchive();
             },
           },
-        ]
+        ],
       );
     }
   };
