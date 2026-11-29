@@ -32,8 +32,6 @@ export const styles = StyleSheet.create({
   },
   kindOptionSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
-    borderWidth: 1,
   },
   kindOptionPressed: {
     opacity: 0.8,
@@ -67,7 +65,6 @@ export const styles = StyleSheet.create({
   },
   dayChipSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
   },
   dayChipPressed: {
     opacity: 0.8,

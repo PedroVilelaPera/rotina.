@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     bottom: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 80,
+    paddingHorizontal: 48,
   },
   closeButton: {
     width: 36,
@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
   buttonPressed: {
     opacity: 0.7,
   },
-  closeIcon: {
+  closeIconFallback: {
     fontSize: 16,
     color: Colors.textSecondary,
     fontWeight: '700',
@@ -48,22 +48,9 @@ export const styles = StyleSheet.create({
     color: Colors.text,
     textAlign: 'center',
   },
-  saveButton: {
-    paddingHorizontal: 16,
+  spacerRight: {
+    width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 70,
     zIndex: 1,
-  },
-  saveButtonDisabled: {
-    opacity: 0.6,
-  },
-  saveText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.onAccent,
   },
 });

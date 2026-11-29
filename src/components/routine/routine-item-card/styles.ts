@@ -34,6 +34,9 @@ export const styles = StyleSheet.create({
   swipeActionUndo: {
     backgroundColor: Colors.backgroundSelected,
   },
+  swipeActionSymbol: {
+    marginRight: 6,
+  },
   swipeActionIcon: {
     fontSize: 18,
     fontWeight: '700',
@@ -60,22 +63,23 @@ export const styles = StyleSheet.create({
   cardCompleted: {
     opacity: 0.75,
   },
-  editButton: {
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: 10,
+  },
+  actionButton: {
     width: 32,
     height: 32,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 14,
     backgroundColor: 'transparent',
   },
-  editButtonPressed: {
+  actionButtonPressed: {
     transform: [{ scale: 0.92 }],
     opacity: 0.6,
-  },
-  gearFallback: {
-    fontSize: 16,
-    color: Colors.textSecondary,
   },
   checkbox: {
     width: 26,

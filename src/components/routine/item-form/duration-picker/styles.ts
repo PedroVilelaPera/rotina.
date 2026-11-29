@@ -30,7 +30,6 @@ export const styles = StyleSheet.create({
   },
   pillSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
   },
   pillPressed: {
     opacity: 0.8,

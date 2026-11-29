@@ -27,7 +27,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 1,
   },
-  backButton: {
+  rightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  actionButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
@@ -37,7 +42,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backButtonPressed: {
+  actionButtonPressed: {
     backgroundColor: Colors.backgroundSelected,
     transform: [{ scale: 0.94 }],
   },
@@ -61,42 +66,5 @@ export const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '800',
     color: Colors.accent,
-  },
-  rightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  editButton: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: Colors.backgroundElement,
-    borderColor: Colors.border,
-    borderWidth: 1,
-  },
-  editButtonPressed: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
-  },
-  editText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.accent,
-  },
-  profileIndicator: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.backgroundElement,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textSecondary,
   },
 });

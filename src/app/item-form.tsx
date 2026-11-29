@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
+import { SymbolView } from 'expo-symbols';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,6 +24,8 @@ import {
 } from '../components/routine';
 import { Colors } from '../constants/theme';
 import { useItemForm } from '../hooks/use-item-form';
+import { useReminderSync } from '../hooks/use-reminder-sync';
+import { getRoutineRepository } from '../services/routine-service';
 import type { ItemType } from '../types/routine';
 
 const CATEGORY_SUGGESTIONS = ['Saúde', 'Foco', 'Trabalho', 'Estudos', 'Pessoal'];
@@ -35,6 +39,11 @@ export default function ItemFormScreen() {
     params.initialType === 'habit' || params.initialType === 'task'
       ? (params.initialType as ItemType)
       : 'task';
+
+  const repository = getRoutineRepository();
+  const userId = 'current-user';
+  const { cancelHabitReminder } = useReminderSync();
+  const [isArchiving, setIsArchiving] = useState<boolean>(false);
 
   const {
     type,
@@ -85,13 +94,74 @@ export default function ItemFormScreen() {
         ? 'Criar hábito'
         : 'Criar tarefa';
 
+  // Exclusão lógica (arquivamento) no modo de edição [RF006, IF03]
+  const handleArchive = async () => {
+    if (!itemId || isArchiving) return;
+
+    setIsArchiving(true);
+
+    try {
+      // 1. Atualiza isActive = false no Firestore mantendo intactos os registros [RF006]
+      await repository.archiveItem(userId, itemId);
+
+      // 2. Cancela notificações locais do item se for hábito [RF006]
+      if (type === 'habit') {
+        try {
+          await cancelHabitReminder(itemId);
+        } catch {
+          // Falha em notificação não bloqueia a exclusão lógica
+        }
+      }
+
+      // 3. Retorna para a tela inicial (IF02)
+      router.replace('/(tabs)');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Falha ao excluir item da rotina.';
+      setIsArchiving(false);
+      Alert.alert('Erro', msg);
+    }
+  };
+
+  // Diálogo de confirmação antes de arquivar [RF006, IF03]
+  const handleConfirmArchive = () => {
+    if (isArchiving || !itemId) return;
+
+    if (Platform.OS === 'web') {
+      const confirmed =
+        typeof window !== 'undefined'
+          ? window.confirm(
+              'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.'
+            )
+          : true;
+      if (confirmed) {
+        void handleArchive();
+      }
+    } else {
+      Alert.alert(
+        'Excluir da rotina',
+        'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.',
+        [
+          {
+            text: 'Cancelar',
+            style: 'cancel',
+          },
+          {
+            text: 'Excluir',
+            style: 'destructive',
+            onPress: () => {
+              void handleArchive();
+            },
+          },
+        ]
+      );
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
       <ItemFormHeader
         title={screenTitle}
         onClose={() => router.back()}
-        onSave={() => void submit()}
-        isSubmitting={isSubmitting}
       />
 
       <KeyboardAvoidingView
@@ -124,9 +194,6 @@ export default function ItemFormScreen() {
                   <View style={styles.badgeIndicator} />
                   <Text style={styles.editingContextText}>
                     {type === 'habit' ? 'Hábito recorrente' : 'Tarefa do dia'}
-                  </Text>
-                  <Text style={styles.editingContextSub}>
-                    (Tipo fixo para histórico)
                   </Text>
                 </View>
               ) : (
@@ -242,7 +309,16 @@ export default function ItemFormScreen() {
                 <>
                   {/* Data Alvo da Tarefa (Padrão: Hoje) [RF002] */}
                   <View style={styles.targetDateBanner}>
-                    <Text style={styles.targetDateIcon}>📅</Text>
+                    <SymbolView
+                      name={{
+                        ios: 'calendar',
+                        android: 'calendar_today',
+                        web: 'calendar_today',
+                      }}
+                      size={20}
+                      tintColor={Colors.accent}
+                      fallback={<Text style={styles.targetDateIconFallback}>◈</Text>}
+                    />
                     <View style={styles.targetDateTexts}>
                       <Text style={styles.targetDateTitle}>Programada para</Text>
                       <Text style={styles.targetDateSubtitle}>
@@ -306,12 +382,12 @@ export default function ItemFormScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={submitButtonLabel}
-                accessibilityState={{ disabled: isSubmitting }}
-                disabled={isSubmitting}
+                accessibilityState={{ disabled: isSubmitting || isArchiving }}
+                disabled={isSubmitting || isArchiving}
                 style={({ pressed }) => [
                   styles.submitButton,
-                  pressed && !isSubmitting && styles.submitButtonPressed,
-                  isSubmitting && styles.submitButtonDisabled,
+                  pressed && !isSubmitting && !isArchiving && styles.submitButtonPressed,
+                  (isSubmitting || isArchiving) && styles.submitButtonDisabled,
                 ]}
                 onPress={() => void submit()}>
                 {isSubmitting ? (
@@ -320,6 +396,28 @@ export default function ItemFormScreen() {
                   <Text style={styles.submitButtonText}>{submitButtonLabel}</Text>
                 )}
               </Pressable>
+
+              {/* Botão de Exclusão no Modo de Edição [RF006, IF03] */}
+              {isEditing && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Excluir item da rotina"
+                  accessibilityState={{ disabled: isArchiving || isSubmitting }}
+                  disabled={isArchiving || isSubmitting}
+                  android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+                  style={({ pressed }) => [
+                    styles.archiveButton,
+                    pressed && styles.archiveButtonPressed,
+                    isArchiving && styles.archiveButtonDisabled,
+                  ]}
+                  onPress={handleConfirmArchive}>
+                  {isArchiving ? (
+                    <ActivityIndicator size="small" color={Colors.danger} />
+                  ) : (
+                    <Text style={styles.archiveButtonText}>Excluir da rotina</Text>
+                  )}
+                </Pressable>
+              )}
             </>
           )}
         </ScrollView>
@@ -386,11 +484,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: Colors.accent,
-  },
-  editingContextSub: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginLeft: 'auto',
   },
   section: {
     marginBottom: 20,
@@ -465,7 +558,6 @@ const styles = StyleSheet.create({
   },
   suggestionChipSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
   },
   suggestionChipPressed: {
     opacity: 0.8,
@@ -489,8 +581,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     gap: 12,
   },
-  targetDateIcon: {
+  targetDateIconFallback: {
     fontSize: 20,
+    color: Colors.accent,
   },
   targetDateTexts: {
     flex: 1,
@@ -527,5 +620,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     color: Colors.onAccent,
+  },
+  archiveButton: {
+    marginTop: 12,
+    paddingVertical: 14,
+    backgroundColor: Colors.backgroundElement,
+    borderRadius: 12,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  archiveButtonPressed: {
+    backgroundColor: Colors.backgroundSelected,
+    borderColor: Colors.danger,
+    transform: [{ scale: 0.98 }],
+  },
+  archiveButtonDisabled: {
+    opacity: 0.6,
+  },
+  archiveButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.danger,
   },
 });

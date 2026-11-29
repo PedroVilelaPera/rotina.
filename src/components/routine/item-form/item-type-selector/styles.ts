@@ -21,8 +21,6 @@ export const styles = StyleSheet.create({
   },
   optionSelected: {
     backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.accent,
-    borderWidth: 1,
   },
   optionPressed: {
     opacity: 0.8,
@@ -36,6 +34,7 @@ export const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   optionTextSelected: {
-    color: Colors.text,
+    color: Colors.accent,
+    fontWeight: '700',
   },
 });
