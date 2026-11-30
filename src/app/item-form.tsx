@@ -3,7 +3,6 @@ import { SymbolView } from 'expo-symbols';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,8 +21,8 @@ import {
   RecurrenceSelector,
   TimePickerField,
 } from '../components/routine';
+import { useAppAlert } from '../contexts/alert-context';
 import { type ThemeColors } from '../constants/theme';
-import { Colors } from '../constants/theme';
 import { useAuth } from '../hooks/use-auth';
 import { useItemForm } from '../hooks/use-item-form';
 import { useReminderSync } from '../hooks/use-reminder-sync';
@@ -38,6 +37,7 @@ export default function ItemFormScreen() {
   const colors = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { userId: authUserId } = useAuth();
+  const { showAlert } = useAppAlert();
   const params = useLocalSearchParams<{ id?: string; initialType?: string }>();
 
   const itemId = typeof params.id === 'string' ? params.id : undefined;
@@ -125,7 +125,7 @@ export default function ItemFormScreen() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Falha ao excluir item da rotina.';
       setIsArchiving(false);
-      Alert.alert('Erro', msg);
+      showAlert('Erro', msg);
     }
   };
 
@@ -133,35 +133,18 @@ export default function ItemFormScreen() {
   const handleConfirmArchive = () => {
     if (isArchiving || !itemId) return;
 
-    if (Platform.OS === 'web') {
-      const confirmed =
-        typeof window !== 'undefined'
-          ? window.confirm(
-              'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.'
-            )
-          : true;
-      if (confirmed) {
-        void handleArchive();
-      }
-    } else {
-      Alert.alert(
-        'Excluir da rotina',
-        'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.',
-        [
-          {
-            text: 'Cancelar',
-            style: 'cancel',
-          },
-          {
-            text: 'Excluir',
-            style: 'destructive',
-            onPress: () => {
-              void handleArchive();
-            },
-          },
-        ]
-      );
-    }
+    showAlert(
+      'Excluir da rotina',
+      'Tem certeza de que deseja remover este item da sua rotina? Seu histórico de conquistas continuará salvo.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: () => void handleArchive(),
+        },
+      ],
+    );
   };
 
   return (
