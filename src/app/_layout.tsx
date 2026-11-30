@@ -5,6 +5,7 @@ import {
   PlusJakartaSans_700Bold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import * as Notifications from 'expo-notifications';
 import {
   DarkTheme,
   DefaultTheme,
@@ -14,11 +15,10 @@ import {
   useRouter,
   useSegments,
 } from 'expo-router';
-import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import React, { useEffect, useMemo } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -29,6 +29,7 @@ import { AppThemeProvider } from '../contexts/theme-context';
 import { useAuth } from '../hooks/use-auth';
 import { setReminderSyncHandler } from '../hooks/use-reminder-sync';
 import { useTheme, useThemeSettings } from '../hooks/use-theme';
+import { useSyncQueue } from '../hooks/use-sync-queue';
 import { configureNotifications } from '../services/notifications/configure';
 import {
   cancelAllReminders,
@@ -53,36 +54,40 @@ function RootNavigator() {
   const segments = useSegments();
   const router = useRouter();
 
+  useSyncQueue();
+
   useEffect(() => {
     if (!isFirebaseConfigured || loading) {
       return;
     }
 
-    const inLoginRoute = (segments[0] as string) === 'login';
+    const inLoginRoute = (segments[0] as string) === "login";
     if (!user && !inLoginRoute) {
-      router.replace('/login' as Href);
+      router.replace("/login" as Href);
     } else if (user && inLoginRoute) {
-      router.replace('/(tabs)');
+      router.replace("/(tabs)");
     }
   }, [isFirebaseConfigured, loading, user, segments, router]);
 
   useEffect(() => {
-    if (Platform.OS === 'web') {
+    if (Platform.OS === "web") {
       return;
     }
 
     void configureNotifications();
 
-    function openNotificationTarget(response: Notifications.NotificationResponse) {
+    function openNotificationTarget(
+      response: Notifications.NotificationResponse,
+    ) {
       const itemId = response.notification.request.content.data?.itemId;
 
-      if (typeof itemId === 'string') {
+      if (typeof itemId === "string") {
         router.push({
-          pathname: '/item-details',
+          pathname: "/item-details",
           params: { id: itemId },
         });
       } else {
-        router.push('/');
+        router.push("/");
       }
 
       void Notifications.clearLastNotificationResponseAsync();
@@ -93,7 +98,9 @@ function RootNavigator() {
       openNotificationTarget(lastResponse);
     }
 
-    const subscription = Notifications.addNotificationResponseReceivedListener(openNotificationTarget);
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      openNotificationTarget,
+    );
     return () => subscription.remove();
   }, [router]);
 

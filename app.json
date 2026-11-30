@@ -18,7 +18,13 @@
     "web": {
       "output": "server"
     },
-    "plugins": ["expo-router", "expo-notifications"],
+    "plugins": [
+      "expo-router",
+      "expo-notifications",
+      "expo-sqlite",
+      "expo-image",
+      "expo-splash-screen"
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

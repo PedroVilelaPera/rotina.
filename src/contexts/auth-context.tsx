@@ -1,13 +1,19 @@
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import React, { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import React, {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
-import { getFirebaseServices } from '@/lib/firebase';
-import { FirebaseFirestoreAdapter } from '@/repositories/firebase-firestore-adapter';
-import { createRoutineRepository } from '@/repositories/routine-repository';
+import { getFirebaseServices } from "@/lib/firebase";
+import { FirebaseFirestoreAdapter } from "@/repositories/firebase-firestore-adapter";
+import { LocalFirstRoutineRepository } from "@/repositories/local-first-routine-repository";
 import {
   resetRoutineRepositoryToInMemory,
   setRoutineRepository,
-} from '@/services/routine-service';
+} from "@/services/routine-service";
 
 export interface AuthContextValue {
   user: User | null;
@@ -51,16 +57,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const unsubscribe = onAuthStateChanged(services.auth, (nextUser) => {
       if (nextUser) {
         const adapter = new FirebaseFirestoreAdapter(services.db);
-        setRoutineRepository(createRoutineRepository(adapter));
+
+        // Configura o repositório para ler e gravar localmente.
+        setRoutineRepository(new LocalFirstRoutineRepository(adapter));
       } else {
         resetRoutineRepositoryToInMemory();
       }
 
+      // Libera o app sem esperar a rede.
       setSnapshot({
         user: nextUser,
         email: nextUser?.email ?? null,
         isAnonymous: nextUser?.isAnonymous ?? false,
       });
+
       setLoading(false);
     });
 
