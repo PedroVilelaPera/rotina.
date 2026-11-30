@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getRoutineRepository } from '../services/routine-service';
-import type { IRoutineRepository, RoutineItem } from '../types/routine';
-import { useOptionalAuth } from './use-auth';
+import { getRoutineRepository } from "../services/routine-service";
+import type { IRoutineRepository, RoutineItem } from "../types/routine";
 import {
   calculateDailyProgress,
   filterAndSortDailyItems,
@@ -10,7 +9,10 @@ import {
   getGreeting,
   getTodayDayOfWeek,
   getTodayLocalDateString,
-} from '../utils/routine-daily';
+} from "../utils/routine-daily";
+import { useOptionalAuth } from "./use-auth";
+
+import { subscribeToRoutineDataChanges } from "../services/routine-data-events";
 
 export interface UseRoutineDailyOptions {
   userId?: string;
@@ -21,7 +23,7 @@ export interface UseRoutineDailyOptions {
 
 export function useRoutineDaily(options?: UseRoutineDailyOptions) {
   const auth = useOptionalAuth();
-  const userId = options?.userId ?? auth?.userId ?? 'current-user';
+  const userId = options?.userId ?? auth?.userId ?? "current-user";
   const repository = options?.repository ?? getRoutineRepository();
   const referenceDate = options?.referenceDate;
   const userName = options?.userName;
@@ -38,11 +40,23 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const activeDate = useMemo(() => referenceDate ?? new Date(), [referenceDate]);
-  const todayDate = useMemo(() => getTodayLocalDateString(activeDate), [activeDate]);
+  const activeDate = useMemo(
+    () => referenceDate ?? new Date(),
+    [referenceDate],
+  );
+  const todayDate = useMemo(
+    () => getTodayLocalDateString(activeDate),
+    [activeDate],
+  );
   const dayOfWeek = useMemo(() => getTodayDayOfWeek(activeDate), [activeDate]);
-  const dateExtenso = useMemo(() => formatDateToExtenso(activeDate), [activeDate]);
-  const greeting = useMemo(() => getGreeting(activeDate, userName), [activeDate, userName]);
+  const dateExtenso = useMemo(
+    () => formatDateToExtenso(activeDate),
+    [activeDate],
+  );
+  const greeting = useMemo(
+    () => getGreeting(activeDate, userName),
+    [activeDate, userName],
+  );
 
   // Carregamento inicial rápido (< 1.5s, Desempenho.NF002)
   useEffect(() => {
@@ -64,7 +78,10 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
         }
       } catch (err) {
         if (isMounted) {
-          const msg = err instanceof Error ? err.message : 'Falha ao carregar a rotina de hoje.';
+          const msg =
+            err instanceof Error
+              ? err.message
+              : "Falha ao carregar a rotina de hoje.";
           setErrorMessage(msg);
         }
       } finally {
@@ -99,7 +116,8 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
         setCompletedIds(refreshedSet);
         setErrorMessage(null);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Falha ao atualizar rotina.';
+        const msg =
+          err instanceof Error ? err.message : "Falha ao atualizar rotina.";
         setErrorMessage(msg);
       } finally {
         if (!isSilent) {
@@ -107,8 +125,14 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
         }
       }
     },
-    [repository, userId, todayDate]
+    [repository, userId, todayDate],
   );
+
+  useEffect(() => {
+    return subscribeToRoutineDataChanges(() => {
+      void refresh({ silent: true });
+    });
+  }, [refresh]);
 
   const silentRefresh = useCallback(async () => {
     await refresh({ silent: true });
@@ -147,7 +171,7 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
             type: item.type,
             scheduledTime: item.scheduledTime,
           },
-          todayDate
+          todayDate,
         );
       } catch (err) {
         // Rollback do estado otimista caso ocorra erro
@@ -160,11 +184,12 @@ export function useRoutineDaily(options?: UseRoutineDailyOptions) {
         completedIdsRef.current = rollbackSet;
         setCompletedIds(rollbackSet);
 
-        const msg = err instanceof Error ? err.message : 'Erro ao alternar conclusão.';
+        const msg =
+          err instanceof Error ? err.message : "Erro ao alternar conclusão.";
         setErrorMessage(msg);
       }
     },
-    [repository, userId, todayDate]
+    [repository, userId, todayDate],
   );
 
   return {
