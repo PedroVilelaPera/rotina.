@@ -23,6 +23,7 @@ import {
   TimePickerField,
 } from '../components/routine';
 import { Colors } from '../constants/theme';
+import { useAuth } from '../hooks/use-auth';
 import { useItemForm } from '../hooks/use-item-form';
 import { useReminderSync } from '../hooks/use-reminder-sync';
 import { getRoutineRepository } from '../services/routine-service';
@@ -32,6 +33,7 @@ const CATEGORY_SUGGESTIONS = ['Saúde', 'Foco', 'Trabalho', 'Estudos', 'Pessoal'
 
 export default function ItemFormScreen() {
   const router = useRouter();
+  const { userId: authUserId } = useAuth();
   const params = useLocalSearchParams<{ id?: string; initialType?: string }>();
 
   const itemId = typeof params.id === 'string' ? params.id : undefined;
@@ -41,7 +43,7 @@ export default function ItemFormScreen() {
       : 'task';
 
   const repository = getRoutineRepository();
-  const userId = 'current-user';
+  const userId = authUserId ?? 'current-user';
   const { cancelHabitReminder } = useReminderSync();
   const [isArchiving, setIsArchiving] = useState<boolean>(false);
 
@@ -71,6 +73,7 @@ export default function ItemFormScreen() {
     setNote,
     submit,
   } = useItemForm({
+    userId,
     itemId,
     initialType,
     onSuccess: () => {
