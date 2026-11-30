@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { useTheme } from '../../../../hooks/use-theme';
 import type { ItemType } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface ItemTypeSelectorProps {
   value: ItemType;
@@ -16,6 +17,9 @@ export function ItemTypeSelector({
   onChange,
   disabled = false,
 }: ItemTypeSelectorProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <Pressable

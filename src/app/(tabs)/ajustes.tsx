@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -11,9 +12,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, Input } from "@/components/ui";
+import { type ThemeColors } from "@/constants/theme";
 import { useAppAlert } from "@/contexts/alert-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useReminderSync } from "@/hooks/use-reminder-sync";
+import { useThemeSettings } from "@/hooks/use-theme";
 import {
   convertGuestAccountWithEmail,
   getUserProfileSettings,
@@ -25,12 +28,18 @@ import {
   getNotificationPermissionStatus,
   type NotificationPermissionStatus,
 } from "@/services/notifications/permissions";
-import { tokens } from "@/theme/tokens";
+import { type ThemeMode, tokens } from "@/theme/tokens";
 import {
   mapGuestConversionError,
   validateAuthForm,
 } from "@/utils/auth-validation";
 import { isValidTimeString } from "@/utils/routine-validation";
+
+const APPEARANCE_OPTIONS: { value: ThemeMode; label: string }[] = [
+  { value: "system", label: "Sistema" },
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Escuro" },
+];
 
 export default function AjustesScreen() {
   const {
@@ -41,6 +50,8 @@ export default function AjustesScreen() {
     isFirebaseConfigured,
     refreshAuthUser,
   } = useAuth();
+  const { colors, themeMode, setThemeMode } = useThemeSettings();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { showAlert } = useAppAlert();
   const { cancelAllReminders } = useReminderSync();
 
@@ -361,6 +372,41 @@ export default function AjustesScreen() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionLabel}>APARÊNCIA</Text>
+          <Card style={styles.appearanceCard}>
+            <Text style={styles.accountTitle}>Tema do aplicativo</Text>
+            <View style={styles.segmentedControl}>
+              {APPEARANCE_OPTIONS.map((option) => {
+                const isSelected = themeMode === option.value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Tema ${option.label}`}
+                    accessibilityState={{ selected: isSelected }}
+                    style={({ pressed }) => [
+                      styles.segmentOption,
+                      isSelected && styles.segmentOptionSelected,
+                      pressed && styles.segmentOptionPressed,
+                    ]}
+                    onPress={() => setThemeMode(option.value)}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentOptionText,
+                        isSelected && styles.segmentOptionTextSelected,
+                      ]}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Card>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionLabel}>NOTIFICAÇÕES</Text>
           <Card style={styles.notificationCard}>
             <View style={styles.settingRow}>
@@ -468,99 +514,134 @@ export default function AjustesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: tokens.colors.bg.root,
-  },
-  content: {
-    paddingHorizontal: tokens.spacing.xl,
-    paddingTop: tokens.spacing.lg,
-    paddingBottom: tokens.spacing.xxl,
-    gap: tokens.spacing.xxl,
-  },
-  header: {
-    gap: tokens.spacing.xs,
-  },
-  logo: {
-    fontFamily: tokens.fonts.bold,
-    fontSize: 24,
-    lineHeight: 28,
-    color: tokens.colors.text.primary,
-  },
-  logoDot: {
-    color: tokens.colors.accent.primary,
-  },
-  screenTitle: {
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 28,
-    lineHeight: 34,
-    color: tokens.colors.text.primary,
-    marginTop: tokens.spacing.sm,
-  },
-  section: {
-    gap: tokens.spacing.md,
-  },
-  sectionLabel: {
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.8,
-    color: tokens.colors.text.secondary,
-  },
-  guestBanner: {
-    gap: tokens.spacing.md,
-  },
-  notificationCard: {
-    gap: tokens.spacing.md,
-  },
-  settingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: tokens.spacing.md,
-  },
-  settingCopy: {
-    flex: 1,
-  },
-  accountTitle: {
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: tokens.colors.text.primary,
-  },
-  accountSubtitle: {
-    fontFamily: tokens.fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: tokens.colors.text.secondary,
-    marginTop: tokens.spacing.xs,
-  },
-  linkForm: {
-    gap: tokens.spacing.md,
-    marginTop: tokens.spacing.xs,
-  },
-  formActions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: tokens.spacing.sm,
-    marginTop: tokens.spacing.xs,
-  },
-  saveButton: {
-    flex: 1,
-  },
-  errorText: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: tokens.colors.semantic.danger,
-  },
-  successCard: {
-    borderColor: tokens.colors.accent.primary,
-  },
-  successText: {
-    fontFamily: tokens.fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: tokens.colors.text.primary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      paddingHorizontal: tokens.spacing.xl,
+      paddingTop: tokens.spacing.lg,
+      paddingBottom: tokens.spacing.xxl,
+      gap: tokens.spacing.xxl,
+    },
+    header: {
+      gap: tokens.spacing.xs,
+    },
+    logo: {
+      fontFamily: tokens.fonts.bold,
+      fontSize: 24,
+      lineHeight: 28,
+      color: colors.text,
+    },
+    logoDot: {
+      color: colors.accent,
+    },
+    screenTitle: {
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 28,
+      lineHeight: 34,
+      color: colors.text,
+      marginTop: tokens.spacing.sm,
+    },
+    section: {
+      gap: tokens.spacing.md,
+    },
+    sectionLabel: {
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 12,
+      lineHeight: 16,
+      letterSpacing: 0.8,
+      color: colors.textSecondary,
+    },
+    appearanceCard: {
+      gap: tokens.spacing.md,
+    },
+    segmentedControl: {
+      flexDirection: "row",
+      backgroundColor: colors.background,
+      borderRadius: tokens.radii.md,
+      padding: tokens.spacing.xs,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    segmentOption: {
+      flex: 1,
+      paddingVertical: tokens.spacing.sm + 2,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: tokens.radii.sm,
+    },
+    segmentOptionSelected: {
+      backgroundColor: colors.backgroundSelected,
+    },
+    segmentOptionPressed: {
+      opacity: 0.8,
+    },
+    segmentOptionText: {
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.textSecondary,
+    },
+    segmentOptionTextSelected: {
+      color: colors.accent,
+      fontFamily: tokens.fonts.bold,
+    },
+    guestBanner: {
+      gap: tokens.spacing.md,
+    },
+    notificationCard: {
+      gap: tokens.spacing.md,
+    },
+    settingRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: tokens.spacing.md,
+    },
+    settingCopy: {
+      flex: 1,
+    },
+    accountTitle: {
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 16,
+      lineHeight: 22,
+      color: colors.text,
+    },
+    accountSubtitle: {
+      fontFamily: tokens.fonts.regular,
+      fontSize: 13,
+      lineHeight: 19,
+      color: colors.textSecondary,
+      marginTop: tokens.spacing.xs,
+    },
+    linkForm: {
+      gap: tokens.spacing.md,
+      marginTop: tokens.spacing.xs,
+    },
+    formActions: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      gap: tokens.spacing.sm,
+      marginTop: tokens.spacing.xs,
+    },
+    saveButton: {
+      flex: 1,
+    },
+    errorText: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.danger,
+    },
+    successCard: {
+      borderColor: colors.accent,
+    },
+    successText: {
+      fontFamily: tokens.fonts.medium,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.text,
+    },
+  });

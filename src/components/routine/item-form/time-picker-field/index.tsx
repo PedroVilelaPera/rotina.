@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   Text,
@@ -7,9 +7,9 @@ import {
   View,
 } from 'react-native';
 
-import { Colors } from '../../../../constants/theme';
+import { useTheme } from '../../../../hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface TimePickerFieldProps {
   value: string;
@@ -30,6 +30,9 @@ export function TimePickerField({
   errorMessage,
   showPresets = true,
 }: TimePickerFieldProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   // Máscara simples para entrada amigável de 4 dígitos para HH:mm
   const handleTextChange = (text: string) => {
     const digitsOnly = text.replace(/\D/g, '').slice(0, 4);
@@ -71,7 +74,7 @@ export function TimePickerField({
             web: 'access_time',
           }}
           size={16}
-          tintColor={Colors.textSecondary}
+          tintColor={colors.textSecondary}
           style={styles.clockIcon}
         />
         <TextInput
@@ -79,7 +82,7 @@ export function TimePickerField({
           value={value}
           onChangeText={handleTextChange}
           placeholder="08:00"
-          placeholderTextColor={Colors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           keyboardType="numeric"
           maxLength={5}
           style={styles.input}

@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -11,12 +11,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card } from '@/components/ui';
+import { type ThemeColors } from '@/constants/theme';
 import { useAchievements } from '@/hooks/use-achievements';
+import { useTheme } from '@/hooks/use-theme';
 import { tokens } from '@/theme/tokens';
 import type { AchievementItem } from '@/types/achievements';
 
 export default function ConquistasScreen() {
   const { data, isLoading, isRefreshing, errorMessage, refresh } = useAchievements();
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useFocusEffect(
     useCallback(() => {
@@ -32,8 +36,8 @@ export default function ConquistasScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refresh}
-            tintColor={tokens.colors.accent.primary}
-            colors={[tokens.colors.accent.primary]}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
         showsVerticalScrollIndicator={false}>
@@ -47,7 +51,7 @@ export default function ConquistasScreen() {
 
         {isLoading && !data ? (
           <View style={styles.stateContainer}>
-            <ActivityIndicator color={tokens.colors.accent.primary} />
+            <ActivityIndicator color={colors.accent} />
             <Text style={styles.stateText}>Carregando suas conquistas...</Text>
           </View>
         ) : errorMessage ? (
@@ -68,7 +72,7 @@ export default function ConquistasScreen() {
           <>
             {data.highlightMilestone ? (
               <View style={styles.section}>
-                <SectionHeading>MARCO DE DESTAQUE</SectionHeading>
+                <SectionHeading styles={styles}>MARCO DE DESTAQUE</SectionHeading>
                 <Card variant="elevated" style={styles.highlightCard}>
                   <View style={styles.highlightTopRow}>
                     <View style={styles.medal}>
@@ -84,11 +88,11 @@ export default function ConquistasScreen() {
             ) : null}
 
             <View style={styles.section}>
-              <SectionHeading>PEQUENAS VITÓRIAS REAIS</SectionHeading>
+              <SectionHeading styles={styles}>PEQUENAS VITÓRIAS REAIS</SectionHeading>
               {data.hasAnyCompletions ? (
                 <View style={styles.victoryList}>
                   {data.victories.map((victory) => (
-                    <VictoryRow key={victory.id} achievement={victory} />
+                    <VictoryRow key={victory.id} achievement={victory} styles={styles} />
                   ))}
                 </View>
               ) : (
@@ -102,7 +106,7 @@ export default function ConquistasScreen() {
             </View>
 
             <View style={styles.section}>
-              <SectionHeading>PENSAMENTO DO DIA</SectionHeading>
+              <SectionHeading styles={styles}>PENSAMENTO DO DIA</SectionHeading>
               <Card style={styles.thoughtCard}>
                 <Text style={styles.quoteMark}>“</Text>
                 <Text style={styles.thoughtText}>{data.thoughtOfTheDay.quote}</Text>
@@ -116,11 +120,25 @@ export default function ConquistasScreen() {
   );
 }
 
-function SectionHeading({ children }: { children: React.ReactNode }) {
+type ConquistasStyles = ReturnType<typeof createStyles>;
+
+function SectionHeading({
+  children,
+  styles,
+}: {
+  children: React.ReactNode;
+  styles: ConquistasStyles;
+}) {
   return <Text style={styles.sectionHeading}>{children}</Text>;
 }
 
-function VictoryRow({ achievement }: { achievement: AchievementItem }) {
+function VictoryRow({
+  achievement,
+  styles,
+}: {
+  achievement: AchievementItem;
+  styles: ConquistasStyles;
+}) {
   return (
     <Card style={styles.victoryCard}>
       <View style={styles.victoryIcon}>
@@ -148,171 +166,172 @@ function getVictoryIcon(type: AchievementItem['type']): string {
   }
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: tokens.colors.bg.root,
-  },
-  content: {
-    paddingHorizontal: tokens.spacing.xl,
-    paddingTop: tokens.spacing.xl,
-    paddingBottom: 40,
-    gap: tokens.spacing.xxl,
-  },
-  header: {
-    gap: tokens.spacing.xs,
-  },
-  eyebrow: {
-    color: tokens.colors.accent.primary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-  },
-  title: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.bold,
-    fontSize: 28,
-    lineHeight: 36,
-  },
-  subtitle: {
-    color: tokens.colors.text.secondary,
-    fontFamily: tokens.fonts.regular,
-    fontSize: 14,
-  },
-  section: {
-    gap: tokens.spacing.md,
-  },
-  sectionHeading: {
-    color: tokens.colors.text.secondary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 11,
-    letterSpacing: 1,
-  },
-  highlightCard: {
-    gap: tokens.spacing.sm,
-  },
-  highlightTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  medal: {
-    width: 40,
-    height: 40,
-    borderRadius: tokens.radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: tokens.colors.bg.root,
-  },
-  medalIcon: {
-    color: tokens.colors.accent.primary,
-    fontSize: 22,
-  },
-  badge: {
-    overflow: 'hidden',
-    borderRadius: tokens.radii.full,
-    backgroundColor: tokens.colors.bg.root,
-    color: tokens.colors.accent.primary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 12,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.xs,
-  },
-  highlightCount: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.bold,
-    fontSize: 42,
-    lineHeight: 48,
-    marginTop: tokens.spacing.sm,
-  },
-  highlightHabit: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 18,
-  },
-  bodyText: {
-    color: tokens.colors.text.secondary,
-    fontFamily: tokens.fonts.regular,
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  victoryList: {
-    gap: tokens.spacing.sm,
-  },
-  victoryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-  },
-  victoryIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: tokens.radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: tokens.colors.bg.elevated,
-  },
-  victoryIconText: {
-    color: tokens.colors.accent.primary,
-    fontFamily: tokens.fonts.bold,
-    fontSize: 18,
-  },
-  victoryCopy: {
-    flex: 1,
-    gap: 3,
-  },
-  victoryTitle: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 14,
-  },
-  victoryCount: {
-    color: tokens.colors.accent.primary,
-    fontFamily: tokens.fonts.bold,
-    fontSize: 18,
-  },
-  thoughtCard: {
-    gap: tokens.spacing.sm,
-  },
-  quoteMark: {
-    color: tokens.colors.accent.primary,
-    fontFamily: tokens.fonts.bold,
-    fontSize: 34,
-    height: 30,
-  },
-  thoughtText: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.medium,
-    fontSize: 16,
-    lineHeight: 25,
-  },
-  thoughtAuthor: {
-    alignSelf: 'flex-end',
-    color: tokens.colors.text.secondary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 12,
-  },
-  stateContainer: {
-    minHeight: 180,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: tokens.spacing.md,
-  },
-  stateText: {
-    color: tokens.colors.text.secondary,
-    fontFamily: tokens.fonts.regular,
-    fontSize: 14,
-  },
-  messageCard: {
-    gap: tokens.spacing.sm,
-  },
-  messageTitle: {
-    color: tokens.colors.text.primary,
-    fontFamily: tokens.fonts.semiBold,
-    fontSize: 16,
-  },
-  retryButton: {
-    alignSelf: 'flex-start',
-    marginTop: tokens.spacing.xs,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      paddingHorizontal: tokens.spacing.xl,
+      paddingTop: tokens.spacing.xl,
+      paddingBottom: 40,
+      gap: tokens.spacing.xxl,
+    },
+    header: {
+      gap: tokens.spacing.xs,
+    },
+    eyebrow: {
+      color: colors.accent,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 11,
+      letterSpacing: 1.4,
+    },
+    title: {
+      color: colors.text,
+      fontFamily: tokens.fonts.bold,
+      fontSize: 28,
+      lineHeight: 36,
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      fontFamily: tokens.fonts.regular,
+      fontSize: 14,
+    },
+    section: {
+      gap: tokens.spacing.md,
+    },
+    sectionHeading: {
+      color: colors.textSecondary,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 11,
+      letterSpacing: 1,
+    },
+    highlightCard: {
+      gap: tokens.spacing.sm,
+    },
+    highlightTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    medal: {
+      width: 40,
+      height: 40,
+      borderRadius: tokens.radii.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.background,
+    },
+    medalIcon: {
+      color: colors.accent,
+      fontSize: 22,
+    },
+    badge: {
+      overflow: 'hidden',
+      borderRadius: tokens.radii.full,
+      backgroundColor: colors.background,
+      color: colors.accent,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 12,
+      paddingHorizontal: tokens.spacing.md,
+      paddingVertical: tokens.spacing.xs,
+    },
+    highlightCount: {
+      color: colors.text,
+      fontFamily: tokens.fonts.bold,
+      fontSize: 42,
+      lineHeight: 48,
+      marginTop: tokens.spacing.sm,
+    },
+    highlightHabit: {
+      color: colors.text,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 18,
+    },
+    bodyText: {
+      color: colors.textSecondary,
+      fontFamily: tokens.fonts.regular,
+      fontSize: 13,
+      lineHeight: 20,
+    },
+    victoryList: {
+      gap: tokens.spacing.sm,
+    },
+    victoryCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.spacing.md,
+    },
+    victoryIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: tokens.radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.backgroundSelected,
+    },
+    victoryIconText: {
+      color: colors.accent,
+      fontFamily: tokens.fonts.bold,
+      fontSize: 18,
+    },
+    victoryCopy: {
+      flex: 1,
+      gap: 3,
+    },
+    victoryTitle: {
+      color: colors.text,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 14,
+    },
+    victoryCount: {
+      color: colors.accent,
+      fontFamily: tokens.fonts.bold,
+      fontSize: 18,
+    },
+    thoughtCard: {
+      gap: tokens.spacing.sm,
+    },
+    quoteMark: {
+      color: colors.accent,
+      fontFamily: tokens.fonts.bold,
+      fontSize: 34,
+      height: 30,
+    },
+    thoughtText: {
+      color: colors.text,
+      fontFamily: tokens.fonts.medium,
+      fontSize: 16,
+      lineHeight: 25,
+    },
+    thoughtAuthor: {
+      alignSelf: 'flex-end',
+      color: colors.textSecondary,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 12,
+    },
+    stateContainer: {
+      minHeight: 180,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: tokens.spacing.md,
+    },
+    stateText: {
+      color: colors.textSecondary,
+      fontFamily: tokens.fonts.regular,
+      fontSize: 14,
+    },
+    messageCard: {
+      gap: tokens.spacing.sm,
+    },
+    messageTitle: {
+      color: colors.text,
+      fontFamily: tokens.fonts.semiBold,
+      fontSize: 16,
+    },
+    retryButton: {
+      alignSelf: 'flex-start',
+      marginTop: tokens.spacing.xs,
+    },
+  });

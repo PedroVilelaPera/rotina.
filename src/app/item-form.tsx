@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,10 +22,12 @@ import {
   RecurrenceSelector,
   TimePickerField,
 } from '../components/routine';
+import { type ThemeColors } from '../constants/theme';
 import { Colors } from '../constants/theme';
 import { useAuth } from '../hooks/use-auth';
 import { useItemForm } from '../hooks/use-item-form';
 import { useReminderSync } from '../hooks/use-reminder-sync';
+import { useTheme } from '../hooks/use-theme';
 import { getRoutineRepository } from '../services/routine-service';
 import type { ItemType } from '../types/routine';
 
@@ -33,6 +35,8 @@ const CATEGORY_SUGGESTIONS = ['Saúde', 'Foco', 'Trabalho', 'Estudos', 'Pessoal'
 
 export default function ItemFormScreen() {
   const router = useRouter();
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { userId: authUserId } = useAuth();
   const params = useLocalSearchParams<{ id?: string; initialType?: string }>();
 
@@ -176,7 +180,7 @@ export default function ItemFormScreen() {
           keyboardShouldPersistTaps="handled">
           {isLoading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="small" color={Colors.accent} />
+              <ActivityIndicator size="small" color={colors.accent} />
               <Text style={styles.loadingText}>Carregando dados do item...</Text>
             </View>
           ) : (
@@ -228,7 +232,7 @@ export default function ItemFormScreen() {
                       ? 'Ex.: Meditar por 15 minutos'
                       : 'Ex.: Entregar declaração de imposto'
                   }
-                  placeholderTextColor={Colors.textSecondary}
+                  placeholderTextColor={colors.textSecondary}
                   value={title}
                   onChangeText={setTitle}
                   maxLength={80}
@@ -248,7 +252,7 @@ export default function ItemFormScreen() {
                 <TextInput
                   accessibilityLabel="Categoria opcional"
                   placeholder="Ex.: Saúde, Trabalho, Foco, Estudos"
-                  placeholderTextColor={Colors.textSecondary}
+                  placeholderTextColor={colors.textSecondary}
                   value={category}
                   onChangeText={setCategory}
                   maxLength={40}
@@ -319,7 +323,7 @@ export default function ItemFormScreen() {
                         web: 'calendar_today',
                       }}
                       size={20}
-                      tintColor={Colors.accent}
+                      tintColor={colors.accent}
                       fallback={<Text style={styles.targetDateIconFallback}>◈</Text>}
                     />
                     <View style={styles.targetDateTexts}>
@@ -364,7 +368,7 @@ export default function ItemFormScreen() {
                 <TextInput
                   accessibilityLabel="Nota pessoal opcional"
                   placeholder="Adicione um contexto pessoal ou lembrete de incentivo..."
-                  placeholderTextColor={Colors.textSecondary}
+                  placeholderTextColor={colors.textSecondary}
                   value={note}
                   onChangeText={setNote}
                   maxLength={280}
@@ -394,7 +398,7 @@ export default function ItemFormScreen() {
                 ]}
                 onPress={() => void submit()}>
                 {isSubmitting ? (
-                  <ActivityIndicator size="small" color={Colors.onAccent} />
+                  <ActivityIndicator size="small" color={colors.onAccent} />
                 ) : (
                   <Text style={styles.submitButtonText}>{submitButtonLabel}</Text>
                 )}
@@ -407,7 +411,7 @@ export default function ItemFormScreen() {
                   accessibilityLabel="Excluir item da rotina"
                   accessibilityState={{ disabled: isArchiving || isSubmitting }}
                   disabled={isArchiving || isSubmitting}
-                  android_ripple={{ color: Colors.backgroundSelected, borderless: false }}
+                  android_ripple={{ color: colors.backgroundSelected, borderless: false }}
                   style={({ pressed }) => [
                     styles.archiveButton,
                     pressed && styles.archiveButtonPressed,
@@ -415,7 +419,7 @@ export default function ItemFormScreen() {
                   ]}
                   onPress={handleConfirmArchive}>
                   {isArchiving ? (
-                    <ActivityIndicator size="small" color={Colors.danger} />
+                    <ActivityIndicator size="small" color={colors.danger} />
                   ) : (
                     <Text style={styles.archiveButtonText}>Excluir da rotina</Text>
                   )}
@@ -429,222 +433,223 @@ export default function ItemFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  keyboardAvoid: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 40,
-  },
-  loadingContainer: {
-    paddingVertical: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  errorBanner: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.danger,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 16,
-  },
-  errorBannerText: {
-    fontSize: 13,
-    color: Colors.danger,
-    fontWeight: '500',
-  },
-  editingContextBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Colors.backgroundElement,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 20,
-  },
-  badgeIndicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.accent,
-  },
-  editingContextText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.accent,
-  },
-  section: {
-    marginBottom: 20,
-  },
-  labelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 8,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  requiredStar: {
-    color: Colors.accent,
-  },
-  counterText: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  counterTextError: {
-    color: Colors.danger,
-    fontWeight: '600',
-  },
-  textInput: {
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: Colors.text,
-  },
-  textArea: {
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: Colors.text,
-    minHeight: 110,
-  },
-  inputError: {
-    borderColor: Colors.danger,
-  },
-  errorText: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 6,
-    fontWeight: '500',
-  },
-  suggestionsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 8,
-  },
-  suggestionChip: {
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  suggestionChipSelected: {
-    backgroundColor: Colors.backgroundSelected,
-  },
-  suggestionChipPressed: {
-    opacity: 0.8,
-  },
-  suggestionText: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  suggestionTextSelected: {
-    color: Colors.accent,
-    fontWeight: '600',
-  },
-  targetDateBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.backgroundElement,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 20,
-    gap: 12,
-  },
-  targetDateIconFallback: {
-    fontSize: 20,
-    color: Colors.accent,
-  },
-  targetDateTexts: {
-    flex: 1,
-  },
-  targetDateTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  targetDateSubtitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
-    marginTop: 2,
-  },
-  submitButton: {
-    backgroundColor: Colors.accent,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  submitButtonPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.99 }],
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.onAccent,
-  },
-  archiveButton: {
-    marginTop: 12,
-    paddingVertical: 14,
-    backgroundColor: Colors.backgroundElement,
-    borderRadius: 12,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  archiveButtonPressed: {
-    backgroundColor: Colors.backgroundSelected,
-    borderColor: Colors.danger,
-    transform: [{ scale: 0.98 }],
-  },
-  archiveButtonDisabled: {
-    opacity: 0.6,
-  },
-  archiveButtonText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.danger,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    keyboardAvoid: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      paddingBottom: 40,
+    },
+    loadingContainer: {
+      paddingVertical: 64,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 12,
+    },
+    loadingText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    errorBanner: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      marginBottom: 16,
+    },
+    errorBannerText: {
+      fontSize: 13,
+      color: colors.danger,
+      fontWeight: '500',
+    },
+    editingContextBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: colors.backgroundElement,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginBottom: 20,
+    },
+    badgeIndicator: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.accent,
+    },
+    editingContextText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.accent,
+    },
+    section: {
+      marginBottom: 20,
+    },
+    labelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: 8,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    requiredStar: {
+      color: colors.accent,
+    },
+    counterText: {
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    counterTextError: {
+      color: colors.danger,
+      fontWeight: '600',
+    },
+    textInput: {
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+    },
+    textArea: {
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+      minHeight: 110,
+    },
+    inputError: {
+      borderColor: colors.danger,
+    },
+    errorText: {
+      fontSize: 12,
+      color: colors.danger,
+      marginTop: 6,
+      fontWeight: '500',
+    },
+    suggestionsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+      marginTop: 8,
+    },
+    suggestionChip: {
+      paddingVertical: 4,
+      paddingHorizontal: 10,
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    suggestionChipSelected: {
+      backgroundColor: colors.backgroundSelected,
+    },
+    suggestionChipPressed: {
+      opacity: 0.8,
+    },
+    suggestionText: {
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    suggestionTextSelected: {
+      color: colors.accent,
+      fontWeight: '600',
+    },
+    targetDateBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.backgroundElement,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 12,
+      marginBottom: 20,
+      gap: 12,
+    },
+    targetDateIconFallback: {
+      fontSize: 20,
+      color: colors.accent,
+    },
+    targetDateTexts: {
+      flex: 1,
+    },
+    targetDateTitle: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    targetDateSubtitle: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
+      marginTop: 2,
+    },
+    submitButton: {
+      backgroundColor: colors.accent,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 8,
+    },
+    submitButtonPressed: {
+      opacity: 0.85,
+      transform: [{ scale: 0.99 }],
+    },
+    submitButtonDisabled: {
+      opacity: 0.6,
+    },
+    submitButtonText: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onAccent,
+    },
+    archiveButton: {
+      marginTop: 12,
+      paddingVertical: 14,
+      backgroundColor: colors.backgroundElement,
+      borderRadius: 12,
+      borderColor: colors.border,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    archiveButtonPressed: {
+      backgroundColor: colors.backgroundSelected,
+      borderColor: colors.danger,
+      transform: [{ scale: 0.98 }],
+    },
+    archiveButtonDisabled: {
+      opacity: 0.6,
+    },
+    archiveButtonText: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.danger,
+    },
+  });

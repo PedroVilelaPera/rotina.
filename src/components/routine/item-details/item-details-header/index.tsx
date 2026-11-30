@@ -1,11 +1,11 @@
 import { SymbolView } from 'expo-symbols';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Colors } from '../../../../constants/theme';
+import { useTheme } from '../../../../hooks/use-theme';
 import type { ItemType } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface ItemDetailsHeaderProps {
   itemType?: ItemType;
@@ -18,6 +18,8 @@ export function ItemDetailsHeader({
   onPressBack,
   onPressEdit,
 }: ItemDetailsHeaderProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const editA11yLabel = itemType === 'habit' ? 'Editar Hábito' : 'Editar Tarefa';
 
   return (
@@ -38,7 +40,7 @@ export function ItemDetailsHeader({
           accessibilityRole="button"
           accessibilityLabel="Voltar para a rotina"
           hitSlop={12}
-          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+          android_ripple={{ color: colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
             styles.actionButton,
             pressed && styles.actionButtonPressed,
@@ -54,7 +56,7 @@ export function ItemDetailsHeader({
           accessibilityRole="button"
           accessibilityLabel={editA11yLabel}
           hitSlop={12}
-          android_ripple={{ color: Colors.backgroundSelected, borderless: true }}
+          android_ripple={{ color: colors.backgroundSelected, borderless: true }}
           style={({ pressed }) => [
             styles.actionButton,
             pressed && styles.actionButtonPressed,
@@ -67,7 +69,7 @@ export function ItemDetailsHeader({
               web: 'settings',
             }}
             size={18}
-            tintColor={Colors.text}
+            tintColor={colors.text}
           />
         </Pressable>
       </View>

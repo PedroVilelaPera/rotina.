@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Colors } from '../../../constants/theme';
+import { useTheme } from '../../../hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface EmptyRoutineStateProps {
   onPressCreate?: () => void;
 }
 
 export function EmptyRoutineState({ onPressCreate }: EmptyRoutineStateProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
@@ -25,7 +28,7 @@ export function EmptyRoutineState({ onPressCreate }: EmptyRoutineStateProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Criar o primeiro item para hoje"
-          android_ripple={{ color: Colors.backgroundSelected }}
+          android_ripple={{ color: colors.backgroundSelected }}
           style={({ pressed }) => [
             styles.button,
             pressed && styles.buttonPressed,

@@ -1,5 +1,10 @@
-import { Colors } from '@/constants/theme';
+import { type ThemeColors } from '@/constants/theme';
+import { type ThemeContextValue, useThemeContext } from '@/contexts/theme-context';
 
-export function useTheme() {
-  return Colors;
+export function useTheme(): ThemeColors {
+  return useThemeContext().colors;
+}
+
+export function useThemeSettings(): ThemeContextValue {
+  return useThemeContext();
 }

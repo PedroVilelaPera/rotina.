@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, type ViewProps } from 'react-native';
 
+import { useTheme } from '@/hooks/use-theme';
 import { type SpacingTokens, tokens } from '@/theme/tokens';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type CardVariant = 'default' | 'elevated';
 export type CardPadding = keyof SpacingTokens | 'none';
@@ -20,6 +21,8 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const paddingStyle = padding === 'none' ? undefined : { padding: tokens.spacing[padding] };
 
   return (

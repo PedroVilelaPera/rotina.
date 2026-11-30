@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { useTheme } from '../../../../hooks/use-theme';
 import type { DurationMinutes } from '../../../../types/routine';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export interface DurationPickerProps {
   value: DurationMinutes;
@@ -23,6 +24,9 @@ export function DurationPicker({
   onChange,
   label = 'Duração estimada',
 }: DurationPickerProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       {label && <Text style={styles.label}>{label}</Text>}

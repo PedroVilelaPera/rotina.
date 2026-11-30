@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,9 +9,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { tokens } from '@/theme/tokens';
+import { useTheme } from '@/hooks/use-theme';
 
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'lg';
@@ -28,27 +28,6 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   textStyle?: StyleProp<TextStyle>;
 }
 
-const variantContainerStyles: Record<ButtonVariant, ViewStyle> = {
-  primary: styles.primary,
-  secondary: styles.secondary,
-  ghost: styles.ghost,
-  danger: styles.danger,
-};
-
-const variantLabelStyles: Record<ButtonVariant, TextStyle> = {
-  primary: styles.labelPrimary,
-  secondary: styles.labelSecondary,
-  ghost: styles.labelGhost,
-  danger: styles.labelDanger,
-};
-
-const variantSpinnerColors: Record<ButtonVariant, string> = {
-  primary: tokens.colors.accent.onPrimary,
-  secondary: tokens.colors.text.primary,
-  ghost: tokens.colors.text.secondary,
-  danger: tokens.colors.text.primary,
-};
-
 export function Button({
   label,
   variant = 'primary',
@@ -64,7 +43,30 @@ export function Button({
   onPress,
   ...rest
 }: ButtonProps) {
+  const colors = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isDisabled = disabled || loading;
+
+  const variantContainerStyles: Record<ButtonVariant, ViewStyle> = {
+    primary: styles.primary,
+    secondary: styles.secondary,
+    ghost: styles.ghost,
+    danger: styles.danger,
+  };
+
+  const variantLabelStyles: Record<ButtonVariant, TextStyle> = {
+    primary: styles.labelPrimary,
+    secondary: styles.labelSecondary,
+    ghost: styles.labelGhost,
+    danger: styles.labelDanger,
+  };
+
+  const variantSpinnerColors: Record<ButtonVariant, string> = {
+    primary: colors.onAccent,
+    secondary: colors.text,
+    ghost: colors.textSecondary,
+    danger: colors.text,
+  };
 
   return (
     <Pressable
