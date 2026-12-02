@@ -6,9 +6,16 @@
     "orientation": "portrait",
     "scheme": "rotina",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.png",
     "backgroundColor": "#151312",
     "android": {
       "package": "com.rotina.app",
+
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#151312"
+      },
+
       "backgroundColor": "#151312"
     },
     "ios": {
@@ -23,7 +30,15 @@
       "expo-notifications",
       "expo-sqlite",
       "expo-image",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#151312"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
