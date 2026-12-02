@@ -1,135 +1,124 @@
 # rotina.
 
-> Aplicativo mobile minimalista de organização diária, hábitos e tarefas com foco em baixa carga cognitiva, clareza operacional e persistência offline-first.
+> Aplicativo mobile de organização diária que reúne hábitos recorrentes e tarefas pontuais, com funcionamento offline e sincronização com o Firebase quando há conexão.
 
 ---
 
 ## ✦ Visão Geral do Produto
 
-O **`rotina.`** é um aplicativo desenvolvido para quem busca manter a consistência diária sem atritos desnecessários, cobranças punitivas ou poluição visual. O app unifica hábitos recorrentes e tarefas pontuais em uma linha do tempo clara para o dia atual, garantindo agilidade no registro de conclusões e ajustes rápidos de horários e anotações.
+O **`rotina.`** ajuda o usuário a organizar atividades do dia em uma rotina simples. Hábitos recorrentes e tarefas pontuais ficam juntos na tela diária, onde podem ser concluídos, editados ou consultados.
 
 ### Propósito & Filosofia
-- **Baixa Carga Cognitiva:** Interface limpa no tema *Warm Obsidian Terracotta*, reduzindo distrações e priorizando o que precisa ser feito hoje.
-- **Sem Culpa:** Itens não concluídos não geram punições ou sequências quebradas de forma agressiva; o ritmo de cada usuário é respeitado.
-- **Offline-First Nativo:** Todas as ações refletem instantaneamente no dispositivo e sincronizam em segundo plano com o Firebase.
+- **Organização diária:** reunir hábitos e tarefas em uma visão direta do dia.
+- **Uso simples:** permitir registrar e atualizar atividades com poucas ações.
+- **Offline-first:** manter os dados disponíveis localmente e sincronizar com o Firebase quando a conexão estiver disponível.
 
 ---
 
 ## ⚡ Principais Funcionalidades
 
-1. **Gestão Diária Unificada**
-   - Agrupamento inteligente de **Hábitos Recorrentes** e **Tarefas Pontuais** na mesma visão do dia.
-   - Indicador de progresso diário em tempo real com barra de completude e badge de sucesso contextual.
-   - Estado vazio acolhedor e suporte a atualização sob demanda (*Pull-to-Refresh*).
+1. **Rotina diária**
+   - Visualização conjunta de hábitos recorrentes e tarefas do dia.
+   - Marcação de conclusão e acompanhamento do progresso diário.
 
-2. **Conclusão Otimista Offline-First**
-   - Alternância de conclusão em 1 toque (checkbox) ou via gestos de deslizamento lateral (*swipe actions* configuráveis para concluir ou desfazer).
-   - Feedback tátil leve (*haptic feedback*) e atualização instantânea de estado na interface, com propagação assíncrona para o cache local e nuvem.
+2. **Hábitos e tarefas**
+   - Hábitos com frequência diária ou em dias selecionados da semana.
+   - Tarefas pontuais associadas a uma data.
+   - Criação, edição, arquivamento e conclusão de atividades.
 
-3. **Hábitos Recorrentes e Tarefas Pontuais**
-   - Definição de horários planejados com suporte a máscaras rápidas (HH:mm) e atalhos frequentes.
-   - Duração estimada parametrizada em blocos focados (`15m`, `30m`, `45m`, `1h`).
-   - Frequência configurável para hábitos: diária (todos os dias) ou semanal (seleção específica de dias com atalhos para dias úteis ou finais de semana).
-   - Categorias contextuais (*Saúde*, *Foco*, *Trabalho*, *Estudos*, *Pessoal*).
+3. **Lembretes**
+   - Notificações locais para lembrar o usuário de atividades.
+   - Pergunta de acompanhamento no dia seguinte para hábitos não concluídos, quando habilitada.
 
-4. **Detalhes e Ajustes Rápidos**
-   - Painel de detalhes dedicado com stepper de micro-ajustes rápidos de horário em intervalos de `±15 min` sem necessidade de reabrir o formulário completo.
-   - Bloco de **Notas Pessoais** com limite ergonômico de 280 caracteres para reflexões, instruções ou contexto do item.
-   - Exclusão com confirmação preventiva e atalhos diretos para edição.
+4. **Conquistas**
+   - Exibição de sequências, contagens e marcos relacionados à conclusão de hábitos.
 
-5. **Lembretes Locais e Conquistas**
-   - Agendamento de notificações locais diretamente no sistema operacional (`expo-notifications`), sem dependência de infraestrutura externa de mensageria.
-   - Acompanhamento de consistência baseado em contadores reais e marcos atingidos.
+5. **Conta e aparência**
+   - Acesso com conta ou como convidado.
+   - Preferência de aparência do aplicativo: sistema, claro ou escuro.
 
 ---
 
 ## 🛠 Stack Tecnológica
 
 - **Core & Runtime:** [React Native](https://reactnative.dev/) + [Expo](https://expo.dev/) (SDK 58)
-- **Navegação & Roteamento:** [Expo Router](https://docs.expo.dev/router/introduction/) (File-based Routing com suporte a abas nativas e modais)
-- **Linguagem & Tipagem:** [TypeScript](https://www.typescriptlang.org/) (Strict Mode)
-- **Gestos & Animações:** [React Native Gesture Handler](https://docs.swmansion.com/react-native-gesture-handler/) + [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/)
-- **Design System:** Tema *Warm Obsidian Terracotta* (Dark Mode ergonômico de alto contraste)
-- **Backend as a Service (BaaS):** [Firebase JS SDK](https://firebase.google.com/docs/web/setup) (Firebase Auth & Cloud Firestore com cache offline nativo)
-- **Notificações:** [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/) (100% locais)
-- **Qualidade de Código:** ESLint + TypeScript Compiler (`tsc`)
+- **Navegação & Roteamento:** [Expo Router](https://docs.expo.dev/router/introduction/) (rotas baseadas em arquivos)
+- **Linguagem & Tipagem:** [TypeScript](https://www.typescriptlang.org/)
+- **Dados locais:** [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) para persistência local e operações offline.
+- **Backend:** [Firebase](https://firebase.google.com/) Authentication e Cloud Firestore para conta e sincronização remota.
+- **Notificações:** [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/) para lembretes locais.
+- **Qualidade de Código:** ESLint, TypeScript Compiler e testes automatizados.
 
 ---
 
 ## 🏗 Arquitetura do Sistema
 
-O aplicativo segue arquitetura em camadas desacoplada por contratos (`FirestoreAdapter` e `ReminderSyncHandler`), permitindo alternar de forma transparente entre persistência em nuvem (**Firebase JS SDK**) e fallback em memória para desenvolvimento/testes:
+A rotina de uma conta autenticada é lida e gravada primeiro no SQLite. Cada alteração local e sua operação pendente de sincronização são registradas juntas; a interface não precisa esperar a confirmação remota para concluir a gravação. O app tenta enviar a fila ao Firestore após alterações, ao iniciar, ao voltar ao primeiro plano e quando a conexão retorna. Em seguida, dados remotos atualizam o banco local, preservando registros com operações ainda pendentes. Sem Firebase configurado, o repositório em memória é usado para desenvolvimento, sem persistência entre sessões.
 
 ```mermaid
 flowchart LR
     subgraph UI["1. Interface (Expo Router)"]
-        direction TB
-        Root["RootLayout<br/>Guarda de Auth + Deep Link"]
-        Screens["IF01 Login · IF02 Rotina<br/>IF03/04 Modais · IF05/06 Abas"]
-        Root --> Screens
+        Screens["Rotina · Conquistas · Ajustes<br/>Formulários e detalhes"]
     end
 
-    subgraph App["2. Hooks & Serviços"]
-        direction TB
-        Auth["AuthContext & auth-service<br/>Sessão, Perfil e Conversão"]
-        Hooks["useRoutineDaily & useItemForm<br/>Regras de Apresentação"]
-        NotifBridge["useReminderSync<br/>Ponte de Lembretes"]
+    subgraph App["2. Estado e serviços"]
+        Auth["Autenticação e sessão"]
+        Hooks["Hooks da rotina e formulários"]
+        SyncTriggers["Tentativas ao alterar dados,<br/>abrir app, retomar ou reconectar"]
+        Sync["Serviço de sincronização<br/>e hidratação"]
+        Notifications["Lembretes e acompanhamento"]
     end
 
-    subgraph Data["3. Persistência (Adapter Pattern)"]
-        direction TB
-        Repo["FirestoreRoutineRepository<br/>CRUD + Conclusões Idempotentes"]
-        FbAdapter["FirebaseFirestoreAdapter<br/>(Ativo com .env + sessão)"]
-        MemAdapter["InMemoryFirestoreAdapter<br/>(Fallback sem .env / testes)"]
-        Repo --> FbAdapter
-        Repo --> MemAdapter
+    subgraph Data["3. Persistência"]
+        Repo["Repositório local-first"]
+        SQLite["SQLite<br/>itens · conclusões · fila pendente"]
+        Memory["Repositório em memória<br/>sem Firebase configurado"]
+        Repo --> SQLite
+        Repo -. fallback .-> Memory
+        SQLite --> Sync
     end
 
-    subgraph Infra["4. BaaS & Sistema Operacional"]
-        direction TB
-        Firebase["Firebase Auth & Cloud Firestore<br/>users/{uid}/items & completions<br/>+ firestore.rules"]
-        OSNotif["expo-notifications (Dev Build)<br/>Canal habit-reminders"]
+    subgraph Remote["4. Serviços externos"]
+        Firebase["Firebase Authentication<br/>Cloud Firestore"]
+        OS["Notificações locais do dispositivo"]
     end
 
     Screens --> Auth
     Screens --> Hooks
-    Auth -->|"onAuthStateChanged"| Repo
     Hooks --> Repo
-    Hooks --> NotifBridge
-    FbAdapter --> Firebase
-    NotifBridge --> OSNotif
+    Hooks --> Notifications
+    Auth --> Firebase
+    SyncTriggers --> Sync
+    Sync -->|"envia operações pendentes"| Firebase
+    Firebase -->|"atualiza banco local"| Sync
+    Notifications --> OS
 ```
 
 ---
 
 ## 📁 Estrutura do Projeto
 
-O repositório adota arquitetura modular com separação estrita de responsabilidades:
+O repositório separa telas, componentes, estado da aplicação e acesso a dados:
 
 ```text
 src/
-├── app/                  # Rotas e telas da aplicação (Expo Router)
-│   ├── (tabs)/           # Abas principais (Rotina, Conquistas, Ajustes)
-│   ├── item-form.tsx     # Modal de criação e edição de hábitos/tarefas
-│   └── item-details.tsx  # Tela de detalhes e micro-ajustes do item
-├── components/           # Componentes modulares (pasta dedicada com index + styles)
-│   ├── app-tabs/         # Navegação por abas com variantes de plataforma
-│   ├── routine/          # Componentes do domínio de rotina
-│   │   ├── greeting-section/
-│   │   ├── progress-card/
-│   │   ├── empty-routine-state/
-│   │   ├── routine-header/
-│   │   ├── routine-item-card/
-│   │   ├── item-form/    # Seletores de tipo, duração, recorrência e horários
-│   │   └── item-details/ # Headers, steppers de horário e notas pessoais
-│   ├── themed-text/      # Tipografia padronizada do design system
-│   └── themed-view/      # Contêineres tematizados
-├── constants/            # Tokens visuais do tema e cores
-├── hooks/                # Hooks customizados para regras de apresentação e estado
-├── repositories/         # Camada de abstração e acesso a dados (Firestore / In-Memory)
-├── services/             # Instanciação de serviços e injeção de dependências
-├── types/                # Definições de tipos e interfaces de domínio
-└── utils/                # Funções puras de formatação, cálculo e validação
+├── app/                  # Rotas e telas (Expo Router)
+│   └── (tabs)/           # Abas Rotina, Conquistas e Ajustes
+├── components/           # Componentes de interface
+│   ├── app-tabs/         # Navegação por abas
+│   ├── routine/          # Componentes da rotina, formulários e detalhes
+│   ├── themed-text/      # Texto com suporte ao tema
+│   ├── themed-view/      # Contêineres com suporte ao tema
+│   └── ui/               # Elementos de interface compartilhados
+├── constants/            # Constantes da aplicação
+├── contexts/             # Contextos de autenticação e estado global
+├── hooks/                # Hooks da rotina, formulários e aparência
+├── lib/                  # Configuração do Firebase e banco local
+├── repositories/         # Repositórios local-first, SQLite e Firestore
+├── services/             # Serviços, incluindo notificações
+├── theme/                # Cores e configuração de aparência
+├── types/                # Tipos e interfaces
+└── utils/                # Funções auxiliares e conquistas
 ```
 
 ---
@@ -137,16 +126,17 @@ src/
 ## 🚀 Instalação e Execução
 
 ### Pré-requisitos
-- [Node.js](https://nodejs.org/) versão 18 ou superior.
+- [Node.js](https://nodejs.org/) compatível com Expo SDK 58.
 - Gerenciador de pacotes `npm`.
-- Para execução em dispositivo móvel/emulador:
-  - Ambiente Android Studio / SDK configurado (para compilação local via Dev Client), **ou**
-  - O binário de desenvolvimento (`.apk` Dev Client) instalado no aparelho físico / emulador via EAS Build.
+- Para executar no Android: Android Studio e SDK configurados, ou um aparelho/emulador com a development build instalada.
+- Arquivo `.env` com as configurações do Firebase para usar autenticação e sincronização remota. Consulte `.env.example` e preencha `EXPO_PUBLIC_FIREBASE_API_KEY`, `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`, `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET`, `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` e `EXPO_PUBLIC_FIREBASE_APP_ID` com os valores do projeto Firebase da equipe. Não publique credenciais administrativas ou chaves privadas no app.
+
+O login, o cadastro e a entrada como visitante usam Firebase e precisam de conexão. Os valores `EXPO_PUBLIC_*` são incorporados ao aplicativo; a segurança dos dados depende também das regras de acesso do Firebase, não de esconder essas configurações.
 
 ### 1. Clonar o repositório
 ```bash
-git clone https://github.com/PedroVilelaPera/rotina.git
-cd rotina
+git clone https://github.com/PedroVilelaPera/rotina..git
+cd rotina.
 ```
 
 ### 2. Instalar as dependências
@@ -156,48 +146,55 @@ npm install
 
 ### 3. Execução em Desenvolvimento (Expo Dev Client)
 
-Como o projeto utiliza recursos nativos de notificações (`expo-notifications`) com canais personalizados no Android, a execução utiliza o **Expo Dev Client**:
+O projeto usa notificações locais e módulos nativos; para testar esses recursos, execute-o com a development build. Se ainda não tiver uma instalada, gere uma pelo EAS com `eas build --platform android --profile development` ou compile localmente com Android Studio/SDK usando `npm run android`.
 
-#### Opção A: Compilação nativa direta no emulador ou dispositivo conectado via USB
+#### Opção A: Compilar e abrir no Android conectado ou emulador
 ```bash
-# Compilar e abrir diretamente no Android
 npm run android
-
-# Compilar e abrir no simulador iOS (requer macOS)
-npm run ios
 ```
 
-#### Opção B: Iniciar apenas o Metro Bundler (com a Dev Build já instalada no aparelho)
+#### Opção B: Iniciar o Metro Bundler com a development build já instalada
 ```bash
 npm start
 ```
-Ao iniciar o Metro, escaneie o QR Code usando a câmera do seu dispositivo com a Dev Build instalada (ou pressione `a` para abrir no emulador Android).
+Conecte o aparelho à mesma rede do computador e abra o projeto pela development build. No emulador Android, também é possível pressionar `a` no terminal do Metro.
 
 ### Comandos de Atalho
 - Iniciar servidor de desenvolvimento: `npm start`
-- Compilar e rodar no Android: `npm run android`
+- Compilar e executar no Android: `npm run android`
 - Iniciar versão Web: `npm run web`
-- Gerar build preview do APK Android: `npm run build:android:preview`
+- Gerar APK de preview pelo EAS: `npm run build:android:preview`
 
 ---
 
 ## 🔍 Verificação Técnica & Linters
 
-Para validar a integridade estática e a formatação do código:
+Para validar a tipagem, analisar o código e executar os testes automatizados. A suíte cobre regras e fluxos de autenticação, rotina, conclusões, persistência local e sincronização, notificações, conquistas, configuração Firebase/EAS e regras do Firestore:
 
 ```bash
-# Validação de tipagem TypeScript (Strict)
+# Verificação de tipos TypeScript
 npx tsc --noEmit
 
 # Análise estática com ESLint
-npx eslint .
+npm run lint
+
+# Testes automatizados
+npm test
 ```
+
+Para uma verificação manual básica, entre ou crie uma conta, adicione um hábito e uma tarefa, marque e desmarque uma conclusão, teste um lembrete e abra Conquistas. Depois, repita a criação e a edição sem conexão, encerre e reabra o app offline para conferir os dados locais e reconecte para permitir a sincronização.
+
+### Limitações Conhecidas
+- A rotina offline depende de os dados já estarem salvos localmente no dispositivo. Uma instalação nova ou a limpeza dos dados do app não terá a cópia local anterior.
+- Autenticação e criação de sessão precisam de internet. Sem configuração Firebase, o modo em memória serve para desenvolvimento e os dados não persistem ao reiniciar o app.
+- A sincronização com Firestore é tentada enquanto o app está ativo, ao iniciar, ao retomar e ao detectar reconexão; não há sincronização nativa garantida com o app encerrado.
+- As notificações são locais ao dispositivo. O acompanhamento de hábitos pendentes aparece dentro do app quando ele é aberto após o horário configurado.
 
 ---
 
 ## 👥 Equipe & Frentes de Desenvolvimento
 
-- **Auth & Infraestrutura:** Álvaro Kayc (`@alvarokaycss`)
+- **Autenticação & Infraestrutura:** Álvaro Kayc (`@alvarokaycss`)
 - **Rotina & Core:** João Guilherme Barros (`@JoaoGuiBarros`)
 - **Lembretes & Conquistas:** Pedro Vilela Pereira (`@PedroVilelaPera`)
 - **Orientação / Docente:** Profa. Mayana Duarte (Desenvolvimento Mobile II — IFPE Campus Garanhuns)
